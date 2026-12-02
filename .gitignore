@@ -18,3 +18,5 @@ db.sqlite3
 # Uploaded media
 media/*
 *.sqbpro
+# Collected static files
+staticfiles/
