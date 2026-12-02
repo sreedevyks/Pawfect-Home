@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ action_title }} - Pawfect Home{% endblock %}
+
+{% block content %}
+<div class="paw-container form-page-wrapper">
+    <div class="paw-card form-container-card">
+        <div class="form-header text-center">
+            <span class="paw-badge badge-blue">Admin Shelter Care</span>
+            <h1 class="page-title">{{ action_title }}</h1>
+            <p class="page-subtitle">
+                Enter confirmed pet custody and health details. Remember: a Pet record should only be created after physical intake confirmation.
+            </p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="paw-styled-form">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-grid">
+                <!-- Shelter -->
+                <div class="form-group">
+                    <label for="{{ form.shelter.id_for_label }}" class="form-label">Shelter Facility *</label>
+                    {{ form.shelter }}
+                    {{ form.shelter.errors }}
+                </div>
+
+                <!-- Pet Name -->
+                <div class="form-group">
+                    <label for="{{ form.name.id_for_label }}" class="form-label">Pet Name *</label>
+                    {{ form.name }}
+                    {{ form.name.errors }}
+                </div>
+
+                <!-- Intake Source -->
+                <div class="form-group">
+                    <label for="{{ form.intake_source.id_for_label }}" class="form-label">Intake Origin *</label>
+                    {{ form.intake_source }}
+                    {{ form.intake_source.errors }}
+                    <small class="field-help">Choose whether the pet arrived via Surrender or Rescue.</small>
+                </div>
+
+                <!-- Surrender Request (Conditional) -->
+                <div class="form-group" id="group_surrender_request">
+                    <label for="{{ form.surrender_request.id_for_label }}" class="form-label">Linked Surrender Request</label>
+                    {{ form.surrender_request }}
+                    {{ form.surrender_request.errors }}
+                    <small class="field-help">Required if origin is Surrender.</small>
+                </div>
+
+                <!-- Rescue Report (Conditional) -->
+                <div class="form-group" id="group_rescue_report">
+                    <label for="{{ form.rescue_report.id_for_label }}" class="form-label">Linked Rescue Report</label>
+                    {{ form.rescue_report }}
+                    {{ form.rescue_report.errors }}
+                    <small class="field-help">Required if origin is Rescue.</small>
+                </div>
+
+                <!-- Species -->
+                <div class="form-group">
+                    <label for="{{ form.species.id_for_label }}" class="form-label">Species *</label>
+                    {{ form.species }}
+                    {{ form.species.errors }}
+                </div>
+
+                <!-- Breed -->
+                <div class="form-group">
+                    <label for="{{ form.breed.id_for_label }}" class="form-label">Breed</label>
+                    {{ form.breed }}
+                    {{ form.breed.errors }}
+                </div>
+
+                <!-- Age -->
+                <div class="form-group">
+                    <label for="{{ form.age.id_for_label }}" class="form-label">Age (in years) *</label>
+                    {{ form.age }}
+                    {{ form.age.errors }}
+                </div>
+
+                <!-- Gender -->
+                <div class="form-group">
+                    <label for="{{ form.gender.id_for_label }}" class="form-label">Gender *</label>
+                    {{ form.gender }}
+                    {{ form.gender.errors }}
+                </div>
+
+                <!-- Intake Date -->
+                <div class="form-group">
+                    <label for="{{ form.intake_date.id_for_label }}" class="form-label">Intake Date *</label>
+                    {{ form.intake_date }}
+                    {{ form.intake_date.errors }}
+                </div>
+
+                <!-- Adoption Fee -->
+                <div class="form-group">
+                    <label for="{{ form.adoption_fee.id_for_label }}" class="form-label">Adoption / Care Fee (₹) *</label>
+                    {{ form.adoption_fee }}
+                    {{ form.adoption_fee.errors }}
+                </div>
+
+                <!-- Status -->
+                <div class="form-group">
+                    <label for="{{ form.status.id_for_label }}" class="form-label">Current Status *</label>
+                    {{ form.status }}
+                    {{ form.status.errors }}
+                </div>
+
+                <!-- Optional Photo Upload during creation -->
+                {% if not is_edit %}
+                <div class="form-group form-col-full">
+                    <label class="form-label">Primary Pet Photograph (Optional)</label>
+                    {{ photo_form.image }}
+                    <small class="field-help">You can also upload additional photos later from the Pet Details page.</small>
+                </div>
+
+                <!-- Optional Vaccination & Health Certificates during registration -->
+                <div class="form-group form-col-full" style="margin-top: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                    <h3 style="margin: 0 0 0.25rem 0; color: var(--navy-primary); font-size: 1.1rem;">🩺 Initial Vaccination &amp; Health Certificates (Optional)</h3>
+                    <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary);">Attach verified shelter vaccination details and certificates for registered adopters to review.</p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_reg_vacc_status">Vaccination Status</label>
+                    <select name="vaccination_status" id="id_reg_vacc_status" class="paw-select">
+                        <option value="">-- Select Status --</option>
+                        <option value="Fully Vaccinated">Fully Vaccinated</option>
+                        <option value="Partially Vaccinated">Partially Vaccinated</option>
+                        <option value="Not Vaccinated">Not Vaccinated</option>
+                        <option value="Scheduled">Scheduled</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_reg_vacc_received">Vaccines Received</label>
+                    <input type="text" name="vaccines_received" id="id_reg_vacc_received" class="paw-input" placeholder="e.g. Rabies, DHPP, Parvovirus">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_reg_vacc_date">Vaccination Date</label>
+                    <input type="date" name="vaccination_date" id="id_reg_vacc_date" class="paw-input">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_reg_next_due">Next Vaccination / Checkup Due</label>
+                    <input type="date" name="next_checkup_date" id="id_reg_next_due" class="paw-input">
+                </div>
+
+                <div class="form-group form-col-full">
+                    <label class="form-label" for="id_reg_vacc_notes">Vaccination / Veterinary Notes</label>
+                    <input type="text" name="vaccination_notes" id="id_reg_vacc_notes" class="paw-input" placeholder="Batch details, vet clinic, or booster notes">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_pet_vacc_certs">Vaccination Certificates (PDF / Image, Multiple)</label>
+                    <input type="file" name="vaccination_certificates" id="id_pet_vacc_certs" class="paw-input" multiple accept=".pdf,.jpg,.jpeg,.png,.webp">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_pet_med_certs">Veterinary Health Certificates (PDF / Image, Multiple)</label>
+                    <input type="file" name="medical_certificates" id="id_pet_med_certs" class="paw-input" multiple accept=".pdf,.jpg,.jpeg,.png,.webp">
+                </div>
+
+                <div class="form-group form-col-full">
+                    <label class="form-label" for="id_pet_other_docs">Other Medical Documents (PDF / Image, Multiple)</label>
+                    <input type="file" name="other_health_documents" id="id_pet_other_docs" class="paw-input" multiple accept=".pdf,.jpg,.jpeg,.png,.webp">
+                    <small class="field-help">Max 10 MB per file. Allowed formats: PDF, JPG, PNG, WebP.</small>
+                </div>
+                {% endif %}
+
+                <!-- Description -->
+                <div class="form-group form-col-full">
+                    <label for="{{ form.description.id_for_label }}" class="form-label">Description & Personality</label>
+                    {{ form.description }}
+                    {{ form.description.errors }}
+                </div>
+            </div>
+
+            <div class="form-button-row">
+                <button type="submit" class="paw-btn paw-btn-primary">
+                    <span>💾</span> Save Pet Record
+                </button>
+                <a href="{% if is_edit %}{% url 'pet_detail' pet.pet_id %}{% else %}{% url 'pet_list' %}{% endif %}" class="paw-btn paw-btn-secondary">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Dynamically show/hide and emphasize the relevant intake selector based on choice
+    document.addEventListener('DOMContentLoaded', function() {
+        const sourceSelect = document.getElementById('id_intake_source');
+        const surrenderGroup = document.getElementById('group_surrender_request');
+        const rescueGroup = document.getElementById('group_rescue_report');
+        const surrenderSelect = document.getElementById('id_surrender_request');
+        const rescueSelect = document.getElementById('id_rescue_report');
+
+        function updateFields() {
+            if (!sourceSelect) return;
+            const val = sourceSelect.value;
+            if (val === 'Surrender') {
+                surrenderGroup.style.display = 'block';
+                surrenderGroup.style.opacity = '1';
+                rescueGroup.style.display = 'none';
+                if (rescueSelect) rescueSelect.value = '';
+            } else if (val === 'Rescue') {
+                rescueGroup.style.display = 'block';
+                rescueGroup.style.opacity = '1';
+                surrenderGroup.style.display = 'none';
+                if (surrenderSelect) surrenderSelect.value = '';
+            } else {
+                surrenderGroup.style.display = 'block';
+                rescueGroup.style.display = 'block';
+                surrenderGroup.style.opacity = '1';
+                rescueGroup.style.opacity = '1';
+            }
+        }
+
+        if (sourceSelect) {
+            sourceSelect.addEventListener('change', updateFields);
+            updateFields();
+        }
+    });
+</script>
+{% endblock %}

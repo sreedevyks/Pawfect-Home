@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if is_edit %}Edit Expense #{{ expense.expense_id }}{% else %}Record New Expense{% endif %} | Pawfect Home Admin{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <a href="{% url 'expense_list' %}" class="back-link">&larr; Back to Manage Expenses</a>
+        <div class="paw-badge badge-blue">Admin Expense Registration 🧾</div>
+        <h1 class="page-title">{% if is_edit %}Edit Expense #{{ expense.expense_id }}{% else %}Record Operational Expense{% endif %}</h1>
+        <p class="page-subtitle">
+            Enter verified disbursements for veterinary treatments, nutrition stocks, shelter maintenance, or facilities.
+        </p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container" style="max-width: 780px;">
+        <div class="paw-card" style="padding: 2.5rem;">
+            
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger mb-4">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <!-- Title -->
+                <div class="form-group mb-3">
+                    <label class="form-label" for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.title.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+                    <!-- Category -->
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+                        {{ form.category }}
+                        {% if form.category.errors %}
+                            <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.category.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Amount -->
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>
+                        {{ form.amount }}
+                        {% if form.amount.help_text %}
+                            <small class="text-muted" style="display: block; margin-top: 0.25rem;">{{ form.amount.help_text }}</small>
+                        {% endif %}
+                        {% if form.amount.errors %}
+                            <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.amount.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+                    <!-- Expense Date -->
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.expense_date.id_for_label }}">{{ form.expense_date.label }}</label>
+                        {{ form.expense_date }}
+                        {% if form.expense_date.errors %}
+                            <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.expense_date.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Shelter -->
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.shelter.id_for_label }}">{{ form.shelter.label }}</label>
+                        {{ form.shelter }}
+                        {% if form.shelter.errors %}
+                            <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.shelter.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="form-group mb-3">
+                    <label class="form-label" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.description.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Receipt Upload -->
+                <div class="form-group mb-4" style="background: var(--pastel-blue-light); padding: 1.25rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <label class="form-label" for="{{ form.receipt_document.id_for_label }}" style="font-weight: bold; color: var(--navy-primary);">
+                        📎 {{ form.receipt_document.label }}
+                    </label>
+                    {{ form.receipt_document }}
+                    {% if form.receipt_document.help_text %}
+                        <small class="text-muted" style="display: block; margin-top: 0.25rem;">{{ form.receipt_document.help_text }}</small>
+                    {% endif %}
+                    {% if is_edit and expense.receipt_document %}
+                        <div style="margin-top: 0.5rem; font-size: 0.88rem;">
+                            Current file: <a href="{{ expense.receipt_document.url }}" target="_blank" style="color: var(--accent-blue); font-weight: bold;">View Uploaded Document</a>
+                        </div>
+                    {% endif %}
+                    {% if form.receipt_document.errors %}
+                        <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.receipt_document.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <a href="{% url 'expense_list' %}" class="paw-btn paw-btn-secondary">Cancel</a>
+                    <button type="submit" class="paw-btn paw-btn-primary">
+                        {% if is_edit %}💾 Update Expense{% else %}➕ Record Expense{% endif %}
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

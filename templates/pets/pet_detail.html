@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ pet.name }} ({{ pet.species }}) - Pawfect Home{% endblock %}
+
+{% block content %}
+<div class="paw-container pet-detail-wrapper">
+    <!-- Breadcrumb -->
+    <nav class="detail-breadcrumb">
+        <a href="{% url 'home' %}">Home</a> &gt;
+        <a href="{% url 'pet_list' %}">Browse Pets</a> &gt;
+        <span>{{ pet.name }}</span>
+    </nav>
+
+    <div class="pet-detail-layout">
+        <!-- Left Column: Photo Gallery -->
+        <div class="pet-detail-gallery">
+            <!-- Main Photo Showcase -->
+            <div class="paw-card main-photo-card">
+                {% with pet.photos.first as primary_photo %}
+                {% if primary_photo and primary_photo.image %}
+                <img src="{{ primary_photo.image.url }}" alt="{{ pet.name }}" id="mainPetPhoto" class="main-photo-img">
+                {% else %}
+                <div class="main-photo-placeholder">
+                    <span class="placeholder-emoji">🐾</span>
+                    <p>No photographs uploaded yet.</p>
+                </div>
+                {% endif %}
+                {% endwith %}
+            </div>
+
+            <!-- Thumbnail list & Admin photo delete -->
+            {% if pet.photos.all %}
+            <div class="gallery-block">
+                <div class="gallery-header">
+                    <span class="gallery-title">Photo Gallery ({{ pet.photos.count }})</span>
+                </div>
+                <div class="thumbnails-grid">
+                    {% for photo in pet.photos.all %}
+                    <div class="thumb-wrapper">
+                        <div class="thumb-card"
+                            onclick="document.getElementById('mainPetPhoto').src='{{ photo.image.url }}'"
+                            title="{{ photo.caption|default:pet.name }}">
+                            <img src="{{ photo.image.url }}" alt="{{ photo.caption|default:pet.name }}"
+                                class="thumb-img">
+                        </div>
+                        {% if is_admin_user %}
+                        <form method="POST" action="{% url 'pet_photo_delete' photo.photo_id %}" class="photo-del-form"
+                            onsubmit="return confirm('Delete this photo?');">
+                            {% csrf_token %}
+                            <button type="submit" class="photo-del-btn" title="Delete Photo">&times;</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Admin Photo Upload Box -->
+            {% if is_admin_user %}
+            <div class="paw-card admin-photo-upload-card">
+                <h4 class="upload-title">📷 Upload Additional Photo</h4>
+                <form method="POST" action="{% url 'pet_photo_upload' pet.pet_id %}" enctype="multipart/form-data"
+                    class="upload-photo-form">
+                    {% csrf_token %}
+                    <div class="form-group mb-2">
+                        {{ photo_form.image }}
+                    </div>
+                    <div class="form-group mb-2">
+                        {{ photo_form.caption }}
+                    </div>
+                    <button type="submit" class="paw-btn paw-btn-secondary btn-sm w-100">
+                        Upload to Gallery
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column: Pet Details -->
+        <div class="pet-detail-info">
+            <div class="paw-card detail-card">
+                <!-- Header with Status -->
+                <div class="detail-header">
+                    <div>
+                        <h1 class="detail-name">{{ pet.name }}</h1>
+                        <p class="detail-subtitle">{{ pet.species }} &bull; {{ pet.breed|default:"Mixed / Unknown Breed"
+                            }}</p>
+                    </div>
+                    <div>
+                        {% if pet.status == 'Available for adoption' %}
+                        <span class="paw-badge badge-mint detail-status-badge">Available for Adoption 💖</span>
+                        {% elif pet.status == 'Under treatment' %}
+                        <span class="paw-badge badge-pink detail-status-badge">Under Treatment 🩺</span>
+                        {% elif pet.status == 'In care' %}
+                        <span class="paw-badge badge-blue detail-status-badge">In Shelter Care 🐾</span>
+                        {% elif pet.status == 'Adoption pending' %}
+                        <span class="paw-badge badge-cream detail-status-badge">Adoption Pending ⏳</span>
+                        {% elif pet.status == 'Adopted' %}
+                        <span class="paw-badge badge-lavender detail-status-badge">Adopted into Forever Home 🏡</span>
+                        {% else %}
+                        <span class="paw-badge badge-cream detail-status-badge">{{ pet.status }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Admin Action Controls -->
+                {% if is_admin_user %}
+                <div class="admin-edit-bar">
+                    <span class="admin-badge">Admin Controls:</span>
+                    <a href="{% url 'pet_edit' pet.pet_id %}" class="paw-btn paw-btn-secondary btn-sm">✏️ Edit Pet</a>
+                    <a href="{% url 'pet_health_create' pet.pet_id %}" class="paw-btn paw-btn-secondary btn-sm">🩺 Add
+                        Health Log</a>
+                    <a href="{% url 'pet_delete' pet.pet_id %}" class="paw-btn paw-btn-secondary btn-sm delete-btn">🗑️
+                        Delete Pet</a>
+                </div>
+                {% endif %}
+
+                <!-- Quick Attribute Pills -->
+                <div class="attributes-grid">
+                    <div class="attr-box">
+                        <span class="attr-label">Age</span>
+                        <span class="attr-val">{{ pet.age }} yrs</span>
+                    </div>
+                    <div class="attr-box">
+                        <span class="attr-label">Gender</span>
+                        <span class="attr-val">{{ pet.gender }}</span>
+                    </div>
+                    <div class="attr-box">
+                        <span class="attr-label">Adoption Care Fee</span>
+                        <span class="attr-val font-bold">₹{{ pet.adoption_fee }}</span>
+                    </div>
+                    <div class="attr-box">
+                        <span class="attr-label">Intake Date</span>
+                        <span class="attr-val">{{ pet.intake_date }}</span>
+                    </div>
+                    <div class="attr-box">
+                        <span class="attr-label">Intake Origin</span>
+                        <span class="attr-val">
+                            {{ pet.intake_source }}
+                            {% if pet.surrender_request %}
+                            (Request #{{ pet.surrender_request_id }})
+                            {% elif pet.rescue_report %}
+                            (Rescue #{{ pet.rescue_report_id }})
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="attr-box">
+                        <span class="attr-label">Shelter Facility</span>
+                        <span class="attr-val">{{ pet.shelter.name }}</span>
+                    </div>
+                </div>
+
+                <!-- About Description -->
+                <div class="detail-section">
+                    <h3 class="section-heading">About {{ pet.name }}</h3>
+                    <p class="description-text">
+                        {{ pet.description|default:"A gentle companion under shelter care. Full personality and habits
+                        profile will be enriched by shelter caregivers."|linebreaks }}
+                    </p>
+                </div>
+
+                <!-- Health Summary -->
+                <div class="detail-section">
+                    <div class="health-section-header">
+                        <h3 class="section-heading">Healthcare & Medical History 🩺</h3>
+                        {% if is_admin_user %}
+                        <a href="{% url 'pet_health_create' pet.pet_id %}" class="paw-btn paw-btn-secondary btn-sm">
+                            ➕ Add Health Log
+                        </a>
+                        {% endif %}
+                    </div>
+
+                    {% if pet.health_records.all %}
+                    <div class="health-timeline">
+                        {% for rec in pet.health_records.all %}
+                        <div class="health-entry">
+                            <div class="health-entry-top">
+                                <div>
+                                    <span class="paw-badge badge-lavender">{{ rec.record_type }}</span>
+                                    <span class="health-date">{{ rec.treatment_date }}</span>
+                                </div>
+                                {% if is_admin_user %}
+                                <div class="health-admin-actions">
+                                    <a href="{% url 'pet_health_edit' rec.health_id %}" class="health-btn-edit">✏️
+                                        Edit</a>
+                                    <a href="{% url 'pet_health_delete' rec.health_id %}" class="health-btn-del">🗑️
+                                        Delete</a>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <p class="health-desc">{{ rec.description }}</p>
+                            {% if rec.next_checkup_date %}
+                            <small class="health-next">📅 Next Checkup / Booster: {{ rec.next_checkup_date }}</small>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="health-empty-box">
+                        <p class="text-muted">No medical history logged yet. Primary intake examination has been passed.
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Health & Vaccination Certificates -->
+                <div class="detail-section">
+                    <div class="health-section-header">
+                        <h3 class="section-heading">Health &amp; Vaccination Certificates 📄</h3>
+                    </div>
+
+                    {% if vaccination_records %}
+                    <div style="margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 10px; background: #F0F6FC; border: 1px solid #C5DAEC;">
+                        <strong style="color: var(--navy-primary); font-size: 0.92rem;">Vaccination Summary:</strong>
+                        {% for vrec in vaccination_records %}
+                            <div style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 0.35rem;">
+                                &bull; <strong>{{ vrec.treatment_date }}</strong>: {{ vrec.description }}
+                                {% if vrec.next_checkup_date %}(Next due: {{ vrec.next_checkup_date }}){% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if health_documents %}
+                    <div style="display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1rem;">
+                        {% for doc in health_documents %}
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: 10px; background: #FAFCFF;">
+                            <div>
+                                <span class="paw-badge badge-blue">{{ doc.document_type }}</span>
+                                <strong style="margin-left: 0.4rem; color: var(--navy-primary); font-size: 0.92rem;">{{ doc.title|default:"Health Certificate" }}</strong>
+                                <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem;">
+                                    Uploaded {{ doc.uploaded_at|date:"M d, Y" }}
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <a href="{% url 'pet_document_download' doc.document_id %}?view=1" target="_blank" class="paw-btn paw-btn-secondary btn-sm">View</a>
+                                <a href="{% url 'pet_document_download' doc.document_id %}" class="paw-btn paw-btn-primary btn-sm">Download</a>
+                                {% if is_admin_user %}
+                                <form method="POST" action="{% url 'pet_document_delete' doc.document_id %}" style="margin: 0;" onsubmit="return confirm('Delete this certificate?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="paw-btn paw-btn-secondary btn-sm delete-btn">🗑️</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="health-empty-box">
+                        <p class="text-muted">Health certificates have not been uploaded yet.</p>
+                    </div>
+                    {% endif %}
+
+                    {% if is_admin_user %}
+                    <form method="POST" action="{% url 'pet_document_upload' pet.pet_id %}" enctype="multipart/form-data" style="margin-top: 1rem; padding: 0.9rem; border-radius: 10px; background: #F8FAFC; border: 1px dashed #CBD5E1; display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center;">
+                        {% csrf_token %}
+                        <select name="document_type" class="paw-select" style="max-width: 240px;">
+                            <option value="Vaccination Certificate">Vaccination Certificate</option>
+                            <option value="Veterinary Health Certificate">Veterinary Health Certificate</option>
+                            <option value="Other Medical Document">Other Medical Document</option>
+                        </select>
+                        <input type="file" name="certificate_files" class="paw-input" multiple accept=".pdf,.jpg,.jpeg,.png,.webp" style="flex: 1; min-width: 220px;">
+                        <button type="submit" class="paw-btn paw-btn-secondary btn-sm">➕ Upload Certificate(s)</button>
+                    </form>
+                    {% endif %}
+                </div>
+
+                <!-- Adoption & Action CTA -->
+                <div class="adoption-cta-box">
+                    <div class="cta-text">
+                        <h4>Ready to welcome {{ pet.name }} home?</h4>
+                        {% if pet.status == 'Available for adoption' %}
+                        <p>{{ pet.name }} is healthy, vaccinated, and ready to meet prospective adopters!</p>
+                        {% else %}
+                        <p>{{ pet.name }} is currently <strong>{{ pet.status }}</strong> and not currently accepting
+                            adoption applications.</p>
+                        {% endif %}
+                    </div>
+                    <div class="cta-actions">
+                        {% if pet.status == 'Available for adoption' %}
+                        {% if can_adopt %}
+                        <a href="{% url 'adoption_apply' pet.pet_id %}" class="paw-btn paw-btn-primary">
+                            <span>💖</span> Apply for Adoption
+                        </a>
+                        {% endif %}
+                        {% else %}
+                        <button class="paw-btn paw-btn-secondary" disabled title="Not open for adoption right now">
+                            Not Available for Adoption
+                        </button>
+                        {% endif %}
+                        {% if pet.status != 'Adopted' and can_sponsor %}
+                        <a href="{% url 'sponsor_pet' pet.pet_id %}" class="paw-btn paw-btn-secondary"
+                            style="border-color: #fbcfe8; background: #fdf2f8; color: #be185d;">
+                            <span>🐾</span> Sponsor {{ pet.name }}
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'pet_list' %}" class="paw-btn paw-btn-secondary">Browse More Pets</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

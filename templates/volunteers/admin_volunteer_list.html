@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Volunteers | Admin Panel{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <div class="pets-header-flex">
+            <div>
+                <span class="paw-badge badge-blue">Admin Control Panel 👥</span>
+                <h1 class="page-title">Volunteer Management</h1>
+                <p class="page-subtitle">
+                    Review and approve volunteer registrations, manage active members, and track volunteer contributions.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.75rem;">
+                <a href="{% url 'admin_activity_list' %}" class="paw-btn paw-btn-primary">
+                    Manage Activities 📅
+                </a>
+                <a href="{% url 'admin_dashboard' %}" class="paw-btn paw-btn-secondary">
+                    Admin Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Metric Badges -->
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+            <div class="paw-card" style="padding: 0.75rem 1.25rem; flex: 1; min-width: 140px; text-align: center;">
+                <span style="font-size: 1.5rem; font-weight: bold; color: #f57f17; display: block;">{{ pending_count }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Pending Approval</span>
+            </div>
+            <div class="paw-card" style="padding: 0.75rem 1.25rem; flex: 1; min-width: 140px; text-align: center;">
+                <span style="font-size: 1.5rem; font-weight: bold; color: #2e7d32; display: block;">{{ active_count }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Active Volunteers</span>
+            </div>
+            <div class="paw-card" style="padding: 0.75rem 1.25rem; flex: 1; min-width: 140px; text-align: center;">
+                <span style="font-size: 1.5rem; font-weight: bold; color: #666; display: block;">{{ inactive_count }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Inactive</span>
+            </div>
+        </div>
+
+        <!-- Filter Form -->
+        <div class="paw-card filter-card" style="margin-top: 1.5rem;">
+            <form method="GET" action="{% url 'admin_volunteer_list' %}" class="filter-form">
+                <div class="filter-group">
+                    <label for="q" class="filter-label">Search Volunteers</label>
+                    <input type="text" name="q" id="q" value="{{ search_query }}" placeholder="Search by name, skills, username..." class="paw-input filter-select">
+                </div>
+
+                <div class="filter-group">
+                    <label for="status" class="filter-label">Status Filter</label>
+                    <select name="status" id="status" class="paw-select filter-select">
+                        <option value="">All Statuses</option>
+                        {% for code, label in status_choices %}
+                            <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-actions" style="display: flex; gap: 0.5rem; align-items: flex-end;">
+                    <button type="submit" class="paw-btn paw-btn-primary">Filter</button>
+                    {% if status_filter or search_query %}
+                        <a href="{% url 'admin_volunteer_list' %}" class="paw-btn paw-btn-secondary">Reset</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container">
+        <div class="paw-card" style="padding: 0; overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="background-color: var(--pastel-blue-light); border-bottom: 2px solid var(--border-color); color: var(--navy-primary);">
+                        <th style="padding: 1rem;">ID</th>
+                        <th style="padding: 1rem;">Volunteer / User</th>
+                        <th style="padding: 1rem;">Preference</th>
+                        <th style="padding: 1rem;">Contact</th>
+                        <th style="padding: 1rem;">Skills & Experience</th>
+                        <th style="padding: 1rem;">Availability</th>
+                        <th style="padding: 1rem;">Status</th>
+                        <th style="padding: 1rem; text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vol in volunteers %}
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+                        <td style="padding: 1rem; font-weight: bold; color: var(--navy-primary);">
+                            #VOL-{{ vol.volunteer_id }}
+                        </td>
+                        <td style="padding: 1rem;">
+                            <strong>{{ vol.user.get_full_name|default:vol.user.username }}</strong>
+                            <div style="font-size: 0.85rem; color: #666;">@{{ vol.user.username }} &bull; {{ vol.user.email }}</div>
+                        </td>
+                        <td style="padding: 1rem; font-size: 0.88rem;">
+                            <span class="paw-badge badge-blue">{{ vol.get_preference_display }}</span>
+                        </td>
+                        <td style="padding: 1rem; font-size: 0.9rem; color: #555;">
+                            {{ vol.contact|default:vol.user.profile.phone|default:"-" }}
+                        </td>
+                        <td style="padding: 1rem; font-size: 0.9rem; color: #555; max-width: 220px;">
+                            {{ vol.skills|truncatechars:70 }}
+                        </td>
+                        <td style="padding: 1rem; font-size: 0.9rem; color: #555;">
+                            {{ vol.availability }}
+                        </td>
+                        <td style="padding: 1rem;">
+                            {% if vol.status == 'Active' %}
+                                <span class="paw-badge badge-success">Active</span>
+                            {% elif vol.status == 'Pending' %}
+                                <span class="paw-badge badge-warning">Pending Review</span>
+                            {% else %}
+                                <span class="paw-badge badge-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem; text-align: right;">
+                            <div style="display: inline-flex; gap: 0.5rem; align-items: center;">
+                                <a href="{% url 'admin_volunteer_detail' vol.volunteer_id %}" class="paw-btn paw-btn-secondary" style="padding: 0.3rem 0.65rem; font-size: 0.82rem;">
+                                    View Details
+                                </a>
+                                {% if vol.status == 'Pending' %}
+                                    <form method="POST" style="display: inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="volunteer_id" value="{{ vol.volunteer_id }}">
+                                        <input type="hidden" name="new_status" value="Active">
+                                        <button type="submit" class="paw-btn paw-btn-primary" style="padding: 0.3rem 0.65rem; font-size: 0.82rem;">
+                                            Approve
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" style="padding: 2.5rem; text-align: center; color: #777;">
+                            No volunteers found matching your query.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,361 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us | Pawfect Home{% endblock %}
+
+{% block content %}
+<!-- A. Hero Section -->
+<section class="about-hero-section about-paw-pattern">
+    <!-- Subtle Faint Paw Watermark -->
+    <svg class="about-paw-watermark" style="top: 24px; left: 4%; width: 110px; height: 110px; transform: rotate(-18deg);" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" d="M32 34c-9 0-16 6.5-16 14.5 0 5.5 4.2 9.5 9.5 9.5 2.6 0 4.5-.8 6.5-.8s3.9.8 6.5.8c5.3 0 9.5-4 9.5-9.5C48 40.5 41 34 32 34zm-17.5-7c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7zm11.2-6c3.2 0 5.8-3.4 5.8-7.5S28.9 6 25.7 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm12.6 0c3.2 0 5.8-3.4 5.8-7.5S41.5 6 38.3 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm11.2 6c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7z"/>
+    </svg>
+    <svg class="about-paw-watermark" style="bottom: 18px; right: 5%; width: 90px; height: 90px; transform: rotate(22deg);" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" d="M32 34c-9 0-16 6.5-16 14.5 0 5.5 4.2 9.5 9.5 9.5 2.6 0 4.5-.8 6.5-.8s3.9.8 6.5.8c5.3 0 9.5-4 9.5-9.5C48 40.5 41 34 32 34zm-17.5-7c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7zm11.2-6c3.2 0 5.8-3.4 5.8-7.5S28.9 6 25.7 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm12.6 0c3.2 0 5.8-3.4 5.8-7.5S41.5 6 38.3 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm11.2 6c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7z"/>
+    </svg>
+
+    <div class="paw-container about-hero-grid">
+        <div>
+            <span class="paw-badge badge-blue" style="margin-bottom: 1rem;">
+                <svg class="about-paw-svg" style="width: 15px; height: 15px;" viewBox="0 0 64 64" aria-hidden="true">
+                    <path d="M32 34c-9 0-16 6.5-16 14.5 0 5.5 4.2 9.5 9.5 9.5 2.6 0 4.5-.8 6.5-.8s3.9.8 6.5.8c5.3 0 9.5-4 9.5-9.5C48 40.5 41 34 32 34zm-17.5-7c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7zm11.2-6c3.2 0 5.8-3.4 5.8-7.5S28.9 6 25.7 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm12.6 0c3.2 0 5.8-3.4 5.8-7.5S41.5 6 38.3 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm11.2 6c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7z"/>
+                </svg>
+                About Pawfect Home
+            </span>
+            <h1 class="about-hero-title">Every Paw Deserves a Home.</h1>
+            <p class="about-hero-subtitle">
+                Providing rescued and surrendered animals with care, compassion and the opportunity to find loving forever homes.
+            </p>
+            <div style="display: flex; gap: 0.9rem; flex-wrap: wrap;">
+                <a href="{% url 'pet_list' %}" class="paw-btn paw-btn-primary">
+                    Browse Pets &rarr;
+                </a>
+                {% if is_admin_user %}
+                <a href="{% url 'admin_dashboard' %}" class="paw-btn paw-btn-secondary">
+                    Admin Dashboard
+                </a>
+                {% else %}
+                <a href="{% url 'volunteer_register' %}" class="paw-btn paw-btn-secondary">
+                    Join as a Volunteer
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div>
+            <div class="about-photo-frame">
+                <img src="{% static 'images/about/about_dog.jpg' %}" alt="Friendly rescue dog at Pawfect Home">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- B, C, D. Who We Are, Our Mission & Our Vision -->
+<section class="about-section about-section-alt">
+    <div class="paw-container">
+        <div class="text-center" style="max-width: 760px; margin: 0 auto;">
+            <div class="about-heading-wrap">
+                <svg class="about-paw-svg" viewBox="0 0 64 64" aria-hidden="true">
+                    <path d="M32 34c-9 0-16 6.5-16 14.5 0 5.5 4.2 9.5 9.5 9.5 2.6 0 4.5-.8 6.5-.8s3.9.8 6.5.8c5.3 0 9.5-4 9.5-9.5C48 40.5 41 34 32 34zm-17.5-7c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7zm11.2-6c3.2 0 5.8-3.4 5.8-7.5S28.9 6 25.7 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm12.6 0c3.2 0 5.8-3.4 5.8-7.5S41.5 6 38.3 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm11.2 6c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7z"/>
+                </svg>
+                <h2 class="section-title" style="margin: 0;">Who We Are</h2>
+            </div>
+            <p class="section-subtitle" style="max-width: 740px; margin-top: 1rem; line-height: 1.75;">
+                Pawfect Home is a comprehensive animal welfare and shelter management platform designed to support animal rescue, shelter intake, healthcare, responsible adoption, volunteering, and community contributions. By bringing these essential activities together in one transparent, structured system, we help caregivers, volunteers, and compassionate adopters coordinate every stage of an animal's welfare journey.
+            </p>
+        </div>
+
+        <div class="about-mv-grid">
+            <!-- C. Our Mission -->
+            <div class="paw-card about-mv-card about-mv-mission">
+                <span class="paw-badge badge-blue" style="margin-bottom: 0.85rem;">Our Mission</span>
+                <h3 style="font-size: 1.35rem; margin-bottom: 0.65rem;">Structured, Compassionate Care</h3>
+                <p style="color: var(--text-secondary); line-height: 1.7;">
+                    "To support animals in need by providing a structured journey from rescue and shelter intake to healthcare, responsible adoption and lasting homes."
+                </p>
+            </div>
+
+            <!-- D. Our Vision -->
+            <div class="paw-card about-mv-card about-mv-vision">
+                <span class="paw-badge badge-lavender" style="margin-bottom: 0.85rem;">Our Vision</span>
+                <h3 style="font-size: 1.35rem; margin-bottom: 0.65rem;">A Kinder World for Every Animal</h3>
+                <p style="color: var(--text-secondary); line-height: 1.7;">
+                    "A world where every animal receives care, compassion, safety and the opportunity to belong to a loving home."
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Subtle Paw Divider -->
+<div class="about-paw-divider" aria-hidden="true">
+    <svg class="about-paw-svg" viewBox="0 0 64 64">
+        <path d="M32 34c-9 0-16 6.5-16 14.5 0 5.5 4.2 9.5 9.5 9.5 2.6 0 4.5-.8 6.5-.8s3.9.8 6.5.8c5.3 0 9.5-4 9.5-9.5C48 40.5 41 34 32 34zm-17.5-7c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7zm11.2-6c3.2 0 5.8-3.4 5.8-7.5S28.9 6 25.7 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm12.6 0c3.2 0 5.8-3.4 5.8-7.5S41.5 6 38.3 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm11.2 6c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7z"/>
+    </svg>
+</div>
+
+<!-- E. What We Do -->
+<section class="about-section about-section-pastel">
+    <div class="paw-container">
+        <div class="section-header text-center">
+            <div class="about-heading-wrap">
+                <svg class="about-paw-svg" viewBox="0 0 64 64" aria-hidden="true">
+                    <path d="M32 34c-9 0-16 6.5-16 14.5 0 5.5 4.2 9.5 9.5 9.5 2.6 0 4.5-.8 6.5-.8s3.9.8 6.5.8c5.3 0 9.5-4 9.5-9.5C48 40.5 41 34 32 34zm-17.5-7c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7zm11.2-6c3.2 0 5.8-3.4 5.8-7.5S28.9 6 25.7 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm12.6 0c3.2 0 5.8-3.4 5.8-7.5S41.5 6 38.3 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm11.2 6c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7z"/>
+                </svg>
+                <h2 class="section-title" style="margin: 0;">What We Do</h2>
+            </div>
+            <p class="section-subtitle">Integrated care modules connecting rescue, medical care, adoption, and community support.</p>
+        </div>
+
+        <div class="about-what-grid">
+            <div class="paw-card about-feature-card">
+                <div class="about-feature-icon" style="background: var(--accent-pink); color: var(--accent-pink-dark);">🚑</div>
+                <h3>Animal Rescue</h3>
+                <p>Enabling community members to report stray, injured, or vulnerable animals so rescue teams can respond promptly.</p>
+                {% if is_non_admin_user %}
+                <a href="{% url 'report_rescue' %}" class="about-feature-link">Report a Stray Animal &rarr;</a>
+                {% elif is_admin_user %}
+                <a href="{% url 'admin_intake_list' %}" class="about-feature-link">Manage Rescue Reports &rarr;</a>
+                {% else %}
+                <a href="{% url 'login' %}" class="about-feature-link">Log In to Report a Stray &rarr;</a>
+                {% endif %}
+            </div>
+
+            <div class="paw-card about-feature-card">
+                <div class="about-feature-icon">📋</div>
+                <h3>Responsible Intake</h3>
+                <p>Managing surrender and rescue requests through structured administrative review before admitting animals safely into shelter care.</p>
+                {% if can_surrender %}
+                <a href="{% url 'surrender_pet' %}" class="about-feature-link">Submit Surrender Request &rarr;</a>
+                {% elif is_admin_user %}
+                <a href="{% url 'admin_intake_list' %}" class="about-feature-link">Manage Intake Requests &rarr;</a>
+                {% elif is_non_admin_user %}
+                <a href="{% url 'report_rescue' %}" class="about-feature-link">Report Animal in Need &rarr;</a>
+                {% else %}
+                <a href="{% url 'pet_list' %}" class="about-feature-link">Browse Pets &rarr;</a>
+                {% endif %}
+            </div>
+
+            <div class="paw-card about-feature-card">
+                <div class="about-feature-icon" style="background: var(--accent-lavender); color: var(--accent-lavender-dark);">🩺</div>
+                <h3>Shelter Care</h3>
+                <p>Maintaining detailed animal profiles, veterinary check-ups, vaccinations, and medical treatment histories throughout their stay.</p>
+                <a href="{% url 'pet_list' %}" class="about-feature-link">View Animals in Care &rarr;</a>
+            </div>
+
+            <div class="paw-card about-feature-card">
+                <div class="about-feature-icon" style="background: var(--accent-mint); color: var(--accent-mint-dark);">🏠</div>
+                <h3>Adoption</h3>
+                <p>Helping suitable adopters discover compatible companions and guiding each application through thoughtful review and handover.</p>
+                <a href="{% url 'pet_list' %}" class="about-feature-link">Browse Available Pets &rarr;</a>
+            </div>
+
+            <div class="paw-card about-feature-card">
+                <div class="about-feature-icon" style="background: var(--accent-cream); color: var(--accent-cream-dark);">🤝</div>
+                <h3>Volunteer Management</h3>
+                <p>Coordinating dedicated volunteers across regular daily animal care duties and special community outreach activities.</p>
+                {% if is_admin_user %}
+                <a href="{% url 'admin_volunteer_list' %}" class="about-feature-link">Manage Volunteers &rarr;</a>
+                {% else %}
+                <a href="{% url 'volunteer_register' %}" class="about-feature-link">Become a Volunteer &rarr;</a>
+                {% endif %}
+            </div>
+
+            <div class="paw-card about-feature-card">
+                <div class="about-feature-icon" style="background: var(--accent-pink); color: var(--accent-pink-dark);">💖</div>
+                <h3>Donations &amp; Sponsorships</h3>
+                <p>Recording transparent financial contributions and pet sponsorships in INR to support nutrition, shelter, and veterinary care.</p>
+                {% if can_sponsor %}
+                <a href="{% url 'sponsor_browse' %}" class="about-feature-link">Sponsor or Donate &rarr;</a>
+                {% elif is_admin_user %}
+                <a href="{% url 'admin_donation_list' %}" class="about-feature-link">Manage Contributions &rarr;</a>
+                {% else %}
+                <a href="{% url 'login' %}" class="about-feature-link">Log In to Support &rarr;</a>
+                {% endif %}
+            </div>
+
+            <div class="paw-card about-feature-card">
+                <div class="about-feature-icon">🌱</div>
+                <h3>Follow-up Care</h3>
+                <p>Conducting structured post-adoption welfare check-ins to ensure every adopted pet settles happily and safely into their new home.</p>
+                {% if can_adopt %}
+                    <a href="{% url 'my_followups' %}" class="about-feature-link">View My Follow-ups &rarr;</a>
+                {% elif is_admin_user %}
+                    <a href="{% url 'admin_follow_up_list' %}" class="about-feature-link">Manage Follow-ups &rarr;</a>
+                {% else %}
+                    <a href="{% url 'pet_list' %}" class="about-feature-link">Explore Adoption Journey &rarr;</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- F. How Adoption Works -->
+<section class="about-section about-section-alt">
+    <div class="paw-container">
+        <div class="section-header text-center">
+            <div class="about-heading-wrap">
+                <svg class="about-paw-svg" viewBox="0 0 64 64" aria-hidden="true">
+                    <path d="M32 34c-9 0-16 6.5-16 14.5 0 5.5 4.2 9.5 9.5 9.5 2.6 0 4.5-.8 6.5-.8s3.9.8 6.5.8c5.3 0 9.5-4 9.5-9.5C48 40.5 41 34 32 34zm-17.5-7c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7zm11.2-6c3.2 0 5.8-3.4 5.8-7.5S28.9 6 25.7 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm12.6 0c3.2 0 5.8-3.4 5.8-7.5S41.5 6 38.3 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm11.2 6c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7z"/>
+                </svg>
+                <h2 class="section-title" style="margin: 0;">How Adoption Works</h2>
+            </div>
+            <p class="section-subtitle">A clear, responsible 6-step process designed for the wellbeing of every animal.</p>
+        </div>
+
+        <div class="about-steps-grid">
+            <div class="paw-card about-step-card">
+                <span class="about-step-num">1</span>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.4rem;">Browse Available Pets</h3>
+                <p style="color: var(--text-secondary); font-size: 0.92rem;">Explore rescued dogs, cats, and companions currently available for adoption.</p>
+            </div>
+            <div class="paw-card about-step-card">
+                <span class="about-step-num">2</span>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.4rem;">Select a Pet</h3>
+                <p style="color: var(--text-secondary); font-size: 0.92rem;">Review their age, personality, health records, and care contribution details.</p>
+            </div>
+            <div class="paw-card about-step-card">
+                <span class="about-step-num">3</span>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.4rem;">Submit an Application</h3>
+                <p style="color: var(--text-secondary); font-size: 0.92rem;">Share your home environment, lifestyle, and readiness to welcome a pet.</p>
+            </div>
+            <div class="paw-card about-step-card">
+                <span class="about-step-num">4</span>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.4rem;">Shelter Reviews Application</h3>
+                <p style="color: var(--text-secondary); font-size: 0.92rem;">Our shelter administrators carefully assess compatibility and care readiness.</p>
+            </div>
+            <div class="paw-card about-step-card">
+                <span class="about-step-num">5</span>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.4rem;">Approval &amp; Payment Recording</h3>
+                <p style="color: var(--text-secondary); font-size: 0.92rem;">Once approved, the care contribution fee is verified and recorded in INR.</p>
+            </div>
+            <div class="paw-card about-step-card">
+                <span class="about-step-num">6</span>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.4rem;">Adoption Handover</h3>
+                <p style="color: var(--text-secondary); font-size: 0.92rem;">Your companion officially joins your family, supported by follow-up check-ins.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- G. Our Approach to Animal Care -->
+<section class="about-section about-section-pastel">
+    <div class="paw-container about-care-grid">
+        <div>
+            <div class="about-photo-frame">
+                <img src="{% static 'images/about/about_cat.jpg' %}" alt="Calm rescue cat receiving care at Pawfect Home">
+            </div>
+        </div>
+
+        <div>
+            <div class="about-heading-wrap" style="margin-bottom: 0.5rem;">
+                <svg class="about-paw-svg" viewBox="0 0 64 64" aria-hidden="true">
+                    <path d="M32 34c-9 0-16 6.5-16 14.5 0 5.5 4.2 9.5 9.5 9.5 2.6 0 4.5-.8 6.5-.8s3.9.8 6.5.8c5.3 0 9.5-4 9.5-9.5C48 40.5 41 34 32 34zm-17.5-7c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7zm11.2-6c3.2 0 5.8-3.4 5.8-7.5S28.9 6 25.7 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm12.6 0c3.2 0 5.8-3.4 5.8-7.5S41.5 6 38.3 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm11.2 6c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7z"/>
+                </svg>
+                <h2 class="section-title" style="margin: 0;">Our Approach to Animal Care</h2>
+            </div>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.7;">
+                Every animal that arrives at our shelter receives attentive, individualized care from day one through their transition into a permanent home.
+            </p>
+
+            <ul class="about-care-list">
+                <li class="about-care-item">
+                    <strong>Initial Health Assessment</strong>
+                    <span>Thorough intake screening upon rescue or surrender admission.</span>
+                </li>
+                <li class="about-care-item">
+                    <strong>Veterinary Check-ups</strong>
+                    <span>Scheduled examinations to monitor recovery and physical wellbeing.</span>
+                </li>
+                <li class="about-care-item">
+                    <strong>Vaccination &amp; Treatment</strong>
+                    <span>Up-to-date immunizations and documented medical care logs.</span>
+                </li>
+                <li class="about-care-item">
+                    <strong>Nutritional Care</strong>
+                    <span>Balanced daily feeding and fresh water tailored to each animal.</span>
+                </li>
+                <li class="about-care-item">
+                    <strong>Shelter Monitoring</strong>
+                    <span>Clean, safe enclosures and daily attention from trained volunteers.</span>
+                </li>
+                <li class="about-care-item">
+                    <strong>Post-Adoption Follow-ups</strong>
+                    <span>Ongoing welfare check-ins to support a smooth family adjustment.</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- H. Volunteer and Support Us -->
+<section class="about-section about-section-alt">
+    <div class="paw-container">
+        <div class="about-support-grid">
+            <div class="paw-card" style="padding: 2.25rem; border-top: 4px solid var(--color-primary-dark);">
+                <span class="paw-badge badge-blue" style="margin-bottom: 0.75rem;">Time &amp; Compassion</span>
+                <h3 style="font-size: 1.45rem; margin-bottom: 0.65rem;">Become a Volunteer</h3>
+                <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 1.5rem;">
+                    Join our community of dedicated volunteers helping with daily feeding, dog walking, animal grooming, adoption drives, and awareness campaigns.
+                </p>
+                {% if is_admin_user %}
+                <a href="{% url 'admin_volunteer_list' %}" class="paw-btn paw-btn-primary">
+                    Manage Volunteers &rarr;
+                </a>
+                {% else %}
+                <a href="{% url 'volunteer_register' %}" class="paw-btn paw-btn-primary">
+                    Register as a Volunteer &rarr;
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="paw-card" style="padding: 2.25rem; border-top: 4px solid var(--accent-pink-dark);">
+                <span class="paw-badge badge-pink" style="margin-bottom: 0.75rem;">Care &amp; Contributions</span>
+                <h3 style="font-size: 1.45rem; margin-bottom: 0.65rem;">Support Us Through Donations &amp; Sponsorships</h3>
+                <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 1.5rem;">
+                    Every contribution directly funds nutritious meals, veterinary treatments, and safe shelter care—or lets you sponsor an individual animal's journey.
+                </p>
+                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                    {% if can_donate %}
+                    <a href="{% url 'donate' %}" class="paw-btn paw-btn-primary">Donate Now</a>
+                    <a href="{% url 'sponsor_browse' %}" class="paw-btn paw-btn-secondary">Sponsor an Animal</a>
+                    {% elif is_admin_user %}
+                    <a href="{% url 'admin_donation_list' %}" class="paw-btn paw-btn-primary">Manage Donations</a>
+                    <a href="{% url 'admin_sponsorship_list' %}" class="paw-btn paw-btn-secondary">Manage Sponsorships</a>
+                    {% else %}
+                    <a href="{% url 'login' %}" class="paw-btn paw-btn-primary">Log In to Support</a>
+                    <a href="{% url 'signup' %}" class="paw-btn paw-btn-secondary">Create Account</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- I. Closing Section -->
+<section class="about-section about-section-pastel" style="padding-top: 1.5rem;">
+    <div class="paw-container">
+        <div class="about-closing-card">
+            <div class="about-heading-wrap" style="justify-content: center; margin-bottom: 0.65rem;">
+                <svg class="about-paw-svg" viewBox="0 0 64 64" aria-hidden="true">
+                    <path d="M32 34c-9 0-16 6.5-16 14.5 0 5.5 4.2 9.5 9.5 9.5 2.6 0 4.5-.8 6.5-.8s3.9.8 6.5.8c5.3 0 9.5-4 9.5-9.5C48 40.5 41 34 32 34zm-17.5-7c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7zm11.2-6c3.2 0 5.8-3.4 5.8-7.5S28.9 6 25.7 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm12.6 0c3.2 0 5.8-3.4 5.8-7.5S41.5 6 38.3 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm11.2 6c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7z"/>
+                </svg>
+                <h2 class="section-title" style="margin: 0; font-size: 2rem;">Every Little Act of Kindness Makes a Difference.</h2>
+            </div>
+            <p style="color: var(--text-secondary); max-width: 640px; margin: 0 auto 1.75rem; font-size: 1.05rem; line-height: 1.7;">
+                Whether you choose to adopt, volunteer, rescue or contribute, every step helps create a safer and kinder world for animals.
+            </p>
+            <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+                <a href="{% url 'pet_list' %}" class="paw-btn paw-btn-primary">Browse Pets</a>
+                {% if can_donate %}
+                <a href="{% url 'donate' %}" class="paw-btn paw-btn-secondary">Support Our Shelter</a>
+                {% elif is_admin_user %}
+                <a href="{% url 'admin_dashboard' %}" class="paw-btn paw-btn-secondary">Admin Dashboard</a>
+                {% else %}
+                <a href="{% url 'signup' %}" class="paw-btn paw-btn-secondary">Join Pawfect Home</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

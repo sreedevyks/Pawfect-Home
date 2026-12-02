@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Surrender Request #{{ surrender.request_id }} - Pawfect Home{% endblock %}
+
+{% block content %}
+<div class="paw-container pet-detail-wrapper">
+    <nav class="detail-breadcrumb">
+        <a href="{% url 'home' %}">Home</a> &gt;
+        <a href="{% url 'my_requests' %}">My Requests</a> &gt;
+        <span>Surrender #{{ surrender.request_id }}</span>
+    </nav>
+
+    <div class="paw-card detail-card">
+        <div class="detail-header">
+            <div>
+                <span class="paw-badge badge-blue">Reference #SUR-{{ surrender.request_id }}</span>
+                <h1 class="detail-name mt-1">{{ surrender.pet_name }}</h1>
+                <p class="detail-subtitle">{{ surrender.species }} &bull; Submitted on {{ surrender.request_date }}</p>
+            </div>
+            <div>
+                {% if surrender.status == 'Approved' %}
+                    <span class="paw-badge badge-mint detail-status-badge">{{ surrender.status }}</span>
+                {% elif surrender.status == 'Intake completed' %}
+                    <span class="paw-badge badge-lavender detail-status-badge">Shelter Intake Completed</span>
+                {% elif surrender.status == 'Under review' %}
+                    <span class="paw-badge badge-blue detail-status-badge">{{ surrender.status }}</span>
+                {% elif surrender.status == 'Rejected' %}
+                    <span class="paw-badge badge-pink detail-status-badge">{{ surrender.status }}</span>
+                {% else %}
+                    <span class="paw-badge badge-cream detail-status-badge">{{ surrender.status }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h3 class="section-heading">Reason for Surrender</h3>
+            <p class="description-text">{{ surrender.reason|linebreaks }}</p>
+        </div>
+
+        <div class="detail-section">
+            <h3 class="section-heading">Medical Details, Health & Owner Information</h3>
+            <div class="environment-display-box">
+                {{ surrender.medical_details|linebreaks }}
+            </div>
+        </div>
+
+        <div class="app-footer-actions">
+            <a href="{% url 'my_requests' %}" class="paw-btn paw-btn-secondary">
+                &larr; Back to My Requests
+            </a>
+            {% if surrender.status == 'Submitted' or surrender.status == 'Under review' %}
+                <a href="{% url 'surrender_cancel' surrender.request_id %}" class="paw-btn paw-btn-secondary delete-btn">
+                    Withdraw Request
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

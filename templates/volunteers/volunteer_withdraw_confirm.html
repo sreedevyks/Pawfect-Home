@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Withdraw Participation | Pawfect Home{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <a href="{% url 'volunteer_dashboard' %}" class="back-link">&larr; Back to Volunteer Dashboard</a>
+        <div class="paw-badge badge-warning">Withdraw Participation ⚠️</div>
+        <h1 class="page-title">Withdraw from: {{ assignment.activity.title }}</h1>
+        <p class="page-subtitle">
+            Are you sure you wish to withdraw your participation or request for this opportunity?
+        </p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container" style="max-width: 600px;">
+        <div class="paw-card text-center" style="padding: 2rem 1.5rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
+            <h3 style="color: var(--navy-primary); margin-bottom: 0.75rem;">
+                Confirm Withdrawal
+            </h3>
+            <p style="color: #666; margin-bottom: 1.5rem; line-height: 1.5;">
+                Withdrawing will release your reserved slot for other willing volunteers to join.
+                <br>
+                <strong>Opportunity:</strong> {{ assignment.activity.title }}<br>
+                <strong>Current Status:</strong> <span class="paw-badge badge-blue">{{ assignment.completion_status }}</span>
+            </p>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div style="display: flex; gap: 1rem; justify-content: center;">
+                    <a href="{% url 'volunteer_dashboard' %}" class="paw-btn paw-btn-secondary">
+                        Nevermind, Keep It
+                    </a>
+                    <button type="submit" class="paw-btn paw-btn-danger" style="background: #e53935; color: #ffffff; border: none;">
+                        Yes, Withdraw My Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

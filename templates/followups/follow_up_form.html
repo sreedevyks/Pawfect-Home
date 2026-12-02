@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Schedule Adoption Follow-up | Pawfect Home Admin{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <a href="{% url 'admin_follow_up_list' %}" class="back-link">&larr; Back to Follow-up Management</a>
+        <div class="paw-badge badge-blue">Adoption Health & Adjustment 🩺</div>
+        <h1 class="page-title">Schedule Post-Adoption Follow-up</h1>
+        <p class="page-subtitle">
+            Set up periodic home checks, booster vaccine reviews, or wellness check-ins for adopted shelter companions.
+        </p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container" style="max-width: 680px;">
+        <div class="paw-card" style="padding: 2.5rem;">
+            
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger mb-4">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <!-- Application Selection -->
+                <div class="form-group mb-3">
+                    <label class="form-label" for="{{ form.application.id_for_label }}">
+                        {{ form.application.label }}
+                    </label>
+                    {{ form.application }}
+                    <small class="text-muted" style="display: block; margin-top: 0.25rem;">
+                        Select an approved or completed adoption application. The pet will be linked automatically.
+                    </small>
+                    {% if form.application.errors %}
+                        <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.application.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Date Selection -->
+                <div class="form-group mb-3">
+                    <label class="form-label" for="{{ form.followup_date.id_for_label }}">
+                        {{ form.followup_date.label }}
+                    </label>
+                    {{ form.followup_date }}
+                    {% if form.followup_date.errors %}
+                        <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.followup_date.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Notes / Goals -->
+                <div class="form-group mb-4">
+                    <label class="form-label" for="{{ form.notes.id_for_label }}">
+                        {{ form.notes.label }}
+                    </label>
+                    {{ form.notes }}
+                    {% if form.notes.errors %}
+                        <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.notes.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <a href="{% url 'admin_follow_up_list' %}" class="paw-btn paw-btn-secondary">Cancel</a>
+                    <button type="submit" class="paw-btn paw-btn-primary">
+                        📅 Confirm & Schedule Follow-up
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

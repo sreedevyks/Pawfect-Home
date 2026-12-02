@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin - Shelter Intake Management | Pawfect Home{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <div class="pets-header-flex">
+            <div>
+                <span class="paw-badge badge-blue">Admin Control Panel 📥</span>
+                <h1 class="page-title">Shelter Intake Management</h1>
+                <p class="page-subtitle">
+                    Review incoming owner surrender requests and community rescue reports. Confirm physical admissions into the shelter database.
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'admin_dashboard' %}" class="paw-btn paw-btn-secondary">
+                    Admin Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Intake Tab Switcher -->
+        <div class="intake-tabs-bar mb-3">
+            <a href="?tab=surrenders{% if query %}&q={{ query }}{% endif %}" class="intake-tab {% if tab == 'surrenders' %}active-tab{% endif %}">
+                🐾 Surrender Requests ({{ surrenders.count }})
+            </a>
+            <a href="?tab=rescues{% if query %}&q={{ query }}{% endif %}" class="intake-tab {% if tab == 'rescues' %}active-tab{% endif %}">
+                🚨 Rescue Reports ({{ rescues.count }})
+            </a>
+        </div>
+
+        <!-- Search & Filter Card -->
+        <div class="paw-card filter-card">
+            <form method="GET" action="{% url 'admin_intake_list' %}" class="filter-form">
+                <input type="hidden" name="tab" value="{{ tab }}">
+
+                <div class="filter-group">
+                    <label for="q" class="filter-label">Search</label>
+                    <input type="text" name="q" id="q" value="{{ query }}" placeholder="Search by name, species, location, user..." class="paw-input filter-select">
+                </div>
+
+                <div class="filter-group">
+                    <label for="status" class="filter-label">Status Filter</label>
+                    <select name="status" id="status" class="paw-select filter-select">
+                        <option value="">All Statuses</option>
+                        {% if tab == 'surrenders' %}
+                            {% for code, label in surrender_status_choices %}
+                                <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        {% else %}
+                            {% for code, label in rescue_status_choices %}
+                                <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        {% endif %}
+                    </select>
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit" class="paw-btn paw-btn-primary filter-btn">
+                        <span>🔍</span> Filter
+                    </button>
+                    {% if query or status_filter %}
+                        <a href="{% url 'admin_intake_list' %}?tab={{ tab }}" class="paw-btn paw-btn-secondary filter-btn">Clear</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <!-- Content Tables based on Active Tab -->
+        {% if tab == 'surrenders' %}
+            <div class="paw-card table-responsive-card">
+                {% if surrenders %}
+                    <table class="paw-table">
+                        <thead>
+                            <tr>
+                                <th>Ref #</th>
+                                <th>Pet Name</th>
+                                <th>Species</th>
+                                <th>Pet Owner</th>
+                                <th>Request Date</th>
+                                <th>Status</th>
+                                <th>Custody</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in surrenders %}
+                                <tr>
+                                    <td><strong>#SUR-{{ s.request_id }}</strong></td>
+                                    <td><strong>{{ s.pet_name }}</strong></td>
+                                    <td>{{ s.species }}</td>
+                                    <td>{{ s.owner.username }}</td>
+                                    <td>{{ s.request_date }}</td>
+                                    <td>
+                                        {% if s.status == 'Approved' %}
+                                            <span class="paw-badge badge-mint">{{ s.status }}</span>
+                                        {% elif s.status == 'Intake completed' %}
+                                            <span class="paw-badge badge-lavender">Admitted</span>
+                                        {% elif s.status == 'Under review' %}
+                                            <span class="paw-badge badge-blue">{{ s.status }}</span>
+                                        {% elif s.status == 'Rejected' %}
+                                            <span class="paw-badge badge-pink">{{ s.status }}</span>
+                                        {% else %}
+                                            <span class="paw-badge badge-cream">{{ s.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if s.admitted_pet %}
+                                            <a href="{% url 'pet_detail' s.admitted_pet.pet_id %}" class="table-link">
+                                                🐾 Pet #{{ s.admitted_pet.pet_id }}
+                                            </a>
+                                        {% else %}
+                                            <span class="table-subtext">Pending Admission</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'admin_surrender_detail' s.request_id %}" class="paw-btn paw-btn-secondary btn-sm">
+                                            Review &rarr;
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="empty-state-card text-center">
+                        <p class="text-secondary">No surrender requests found.</p>
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="paw-card table-responsive-card">
+                {% if rescues %}
+                    <table class="paw-table">
+                        <thead>
+                            <tr>
+                                <th>Ref #</th>
+                                <th>Species</th>
+                                <th>Location</th>
+                                <th>Reported By</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Custody</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in rescues %}
+                                <tr>
+                                    <td><strong>#RES-{{ r.report_id }}</strong></td>
+                                    <td><strong>{{ r.species }}</strong></td>
+                                    <td>{{ r.location|truncatechars:35 }}</td>
+                                    <td>
+                                        {% if r.reported_by %}
+                                            {{ r.reported_by.username }}
+                                        {% else %}
+                                            <span class="table-subtext">Guest / Anonymous</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ r.report_date }}</td>
+                                    <td>
+                                        {% if r.status == 'Rescued' %}
+                                            <span class="paw-badge badge-mint">{{ r.status }}</span>
+                                        {% elif r.status == 'Rescue arranged' %}
+                                            <span class="paw-badge badge-blue">Dispatched</span>
+                                        {% elif r.status == 'Under review' %}
+                                            <span class="paw-badge badge-blue">{{ r.status }}</span>
+                                        {% elif r.status == 'Closed' %}
+                                            <span class="paw-badge badge-lavender">{{ r.status }}</span>
+                                        {% else %}
+                                            <span class="paw-badge badge-cream">{{ r.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if r.admitted_pet %}
+                                            <a href="{% url 'pet_detail' r.admitted_pet.pet_id %}" class="table-link">
+                                                🐾 Pet #{{ r.admitted_pet.pet_id }}
+                                            </a>
+                                        {% else %}
+                                            <span class="table-subtext">Unadmitted</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'admin_rescue_detail' r.report_id %}" class="paw-btn paw-btn-secondary btn-sm">
+                                            Review &rarr;
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="empty-state-card text-center">
+                        <p class="text-secondary">No rescue reports found.</p>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

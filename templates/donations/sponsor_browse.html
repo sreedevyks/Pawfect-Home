@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sponsor an Animal | Pawfect Home{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <div class="paw-badge badge-blue">Heartfelt Giving 🐶💖🐱</div>
+        <h1 class="page-title">Sponsor a Shelter Animal</h1>
+        <p class="page-subtitle">
+            Not ready to adopt? You can still be a guardian angel! Sponsor food, medicine, and comfortable living for our resident dogs and cats.
+        </p>
+
+        <!-- Search & Filter Card -->
+        <div class="paw-card filter-card" style="margin-top: 1.5rem;">
+            <form method="GET" action="{% url 'sponsor_browse' %}" class="filter-form">
+                <div class="filter-group">
+                    <label for="q" class="filter-label">Search Animals</label>
+                    <input type="text" name="q" id="q" value="{{ search_query }}" placeholder="Search by name, breed, or story..." class="paw-input filter-select">
+                </div>
+
+                <div class="filter-group">
+                    <label for="species" class="filter-label">Filter by Species</label>
+                    <select name="species" id="species" class="paw-select filter-select">
+                        <option value="">All Species</option>
+                        {% for sp in distinct_species %}
+                            <option value="{{ sp }}" {% if species_filter == sp %}selected{% endif %}>{{ sp }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-actions" style="display: flex; gap: 0.5rem; align-items: flex-end;">
+                    <button type="submit" class="paw-btn paw-btn-primary">Filter</button>
+                    {% if search_query or species_filter %}
+                        <a href="{% url 'sponsor_browse' %}" class="paw-btn paw-btn-secondary">Reset</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container">
+        {% if pets %}
+            <div class="pets-grid">
+                {% for pet in pets %}
+                <div class="pet-card">
+                    <div class="pet-card-image-wrap">
+                        {% with pet.photos.first as first_photo %}
+                            {% if first_photo and first_photo.image %}
+                                <img src="{{ first_photo.image.url }}" alt="{{ pet.name }}" class="pet-card-image">
+                            {% else %}
+                                <div class="pet-card-placeholder">
+                                    <span>🐾</span>
+                                </div>
+                            {% endif %}
+                        {% endwith %}
+                        <span class="pet-card-badge">{{ pet.status }}</span>
+                    </div>
+
+                    <div class="pet-card-body">
+                        <div class="pet-card-header">
+                            <h3 class="pet-card-name">{{ pet.name }}</h3>
+                            <span class="pet-gender-badge">{{ pet.gender }}</span>
+                        </div>
+
+                        <p class="pet-card-meta">
+                            {{ pet.breed }} &bull; {{ pet.age }} yr{{ pet.age|pluralize }} old
+                        </p>
+
+                        <p class="pet-card-description">
+                            {{ pet.description|truncatewords:18 }}
+                        </p>
+
+                        {% if pet.sponsorships.count > 0 %}
+                            <div style="font-size: 0.82rem; color: #166534; background: #f0fdf4; padding: 0.35rem 0.65rem; border-radius: 4px; margin-bottom: 0.75rem;">
+                                ❤️ Supported by {{ pet.sponsorships.count }} loving sponsor{{ pet.sponsorships.count|pluralize }}
+                            </div>
+                        {% endif %}
+
+                        <div style="display: flex; gap: 0.5rem; margin-top: auto;">
+                            <a href="{% url 'pet_detail' pet.pet_id %}" class="paw-btn paw-btn-secondary" style="flex: 1; padding: 0.4rem 0.5rem; font-size: 0.85rem; text-align: center;">
+                                Meet {{ pet.name }}
+                            </a>
+                            <a href="{% url 'sponsor_pet' pet.pet_id %}" class="paw-btn paw-btn-primary" style="flex: 1; padding: 0.4rem 0.5rem; font-size: 0.85rem; text-align: center;">
+                                Sponsor ❤️
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="paw-card text-center" style="padding: 3rem 1.5rem;">
+                <div style="font-size: 3rem; margin-bottom: 0.5rem;">🐾</div>
+                <h3 style="color: var(--navy-primary); margin-bottom: 0.5rem;">No Animals Found</h3>
+                <p style="color: #666; margin-bottom: 1.5rem;">No shelter animals currently match your search criteria.</p>
+                <a href="{% url 'sponsor_browse' %}" class="paw-btn paw-btn-primary">View All Available Animals</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

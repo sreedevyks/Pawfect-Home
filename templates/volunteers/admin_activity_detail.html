@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Opportunity: {{ activity.title }} | Admin Panel{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <a href="{% url 'admin_activity_list' %}" class="back-link">&larr; Back to Activities List</a>
+        <div class="pets-header-flex">
+            <div>
+                <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                    <span class="paw-badge badge-blue">Work ID #ACT-{{ activity.activity_id }}</span>
+                    {% if activity.category == 'Regular Duty' %}
+                        <span class="paw-badge badge-success">🧹 Regular Volunteer Duty</span>
+                    {% else %}
+                        <span class="paw-badge badge-blue">🎉 Special Volunteer Event</span>
+                    {% endif %}
+                    <span class="paw-badge {% if activity.status == 'Upcoming' %}badge-blue{% elif activity.status == 'In Progress' %}badge-warning{% elif activity.status == 'Completed' %}badge-success{% else %}badge-secondary{% endif %}">
+                        Status: {{ activity.status }}
+                    </span>
+                </div>
+                <h1 class="page-title">{{ activity.title }}</h1>
+                <p class="page-subtitle">
+                    {% if activity.category == 'Regular Duty' %}
+                        🔄 Recurrence: <strong>{{ activity.get_recurring_schedule_display }}</strong> &bull;
+                        {% if activity.schedule_details %}⏱️ {{ activity.schedule_details }} &bull;{% endif %}
+                    {% else %}
+                        📆 Event Date: <strong>{{ activity.activity_date|date:"l, F d, Y"|default:"Not specified" }}</strong> &bull;
+                        {% if activity.start_time and activity.end_time %}⏱️ {{ activity.start_time|time:"g:i A" }} - {{ activity.end_time|time:"g:i A" }} &bull;{% endif %}
+                    {% endif %}
+                    📍 Location: {{ activity.location }}
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.75rem;">
+                <a href="{% url 'admin_activity_edit' activity.activity_id %}" class="paw-btn paw-btn-secondary">
+                    Edit Opportunity
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container">
+        <!-- Overview & Status Banner -->
+        <div class="paw-card mb-4">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem;">
+                <div>
+                    <h3 style="color: var(--navy-primary); margin: 0 0 0.35rem 0;">Capacity & Registration Status</h3>
+                    <p style="margin: 0; color: #555; font-size: 0.95rem;">
+                        <strong>Confirmed Volunteers:</strong> {{ confirmed_volunteers.count }} / {{ activity.capacity }}
+                        {% if activity.is_full %}
+                            <span class="paw-badge badge-danger" style="margin-left: 0.5rem;">Capacity Reached (Full)</span>
+                        {% else %}
+                            <span class="paw-badge badge-success" style="margin-left: 0.5rem;">{{ activity.available_slots }} Slot(s) Available</span>
+                        {% endif %}
+                    </p>
+                </div>
+
+                <!-- Admin Status Toggle -->
+                <form method="POST" style="display: flex; gap: 0.5rem; align-items: center;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_activity_status">
+                    <label style="font-size: 0.88rem; font-weight: bold; color: var(--navy-primary);">Change Status:</label>
+                    <select name="status" class="paw-select" style="padding: 0.35rem 0.65rem; font-size: 0.88rem; width: auto;">
+                        <option value="Upcoming" {% if activity.status == 'Upcoming' %}selected{% endif %}>Upcoming</option>
+                        <option value="In Progress" {% if activity.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                        <option value="Completed" {% if activity.status == 'Completed' %}selected{% endif %}>Completed</option>
+                        <option value="Cancelled" {% if activity.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                    </select>
+                    <button type="submit" class="paw-btn paw-btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.85rem;">
+                        Save Status
+                    </button>
+                </form>
+            </div>
+
+            <!-- Detailed Schedule Card -->
+            <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 1rem; font-size: 0.92rem;">
+                {% if activity.category == 'Regular Duty' %}
+                    <p style="margin: 0 0 0.35rem 0;"><strong>🔄 Recurrence Schedule:</strong> {{ activity.get_recurring_schedule_display }}</p>
+                    <p style="margin: 0 0 0.35rem 0;"><strong>⏱️ Shift / Custom Days Details:</strong> {{ activity.schedule_details|default:"As arranged with shelter" }}</p>
+                    {% if activity.activity_date %}
+                        <p style="margin: 0;"><strong>📅 Effective Start Date:</strong> {{ activity.activity_date|date:"F d, Y" }}</p>
+                    {% endif %}
+                {% else %}
+                    <p style="margin: 0 0 0.35rem 0;"><strong>📆 Event Date:</strong> {{ activity.activity_date|date:"l, F d, Y"|default:"Not specified" }}</p>
+                    {% if activity.start_time and activity.end_time %}
+                        <p style="margin: 0 0 0.35rem 0;"><strong>⏱️ Event Time:</strong> {{ activity.start_time|time:"g:i A" }} to {{ activity.end_time|time:"g:i A" }}</p>
+                    {% elif activity.schedule_details %}
+                        <p style="margin: 0 0 0.35rem 0;"><strong>⏱️ Duration:</strong> {{ activity.schedule_details }}</p>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <p style="color: #444; line-height: 1.5; margin: 0;">
+                {{ activity.description }}
+            </p>
+        </div>
+
+        <!-- 1. PENDING PARTICIPATION REQUESTS -->
+        <div class="paw-card mb-4" style="border-top: 4px solid #f57f17;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3 style="color: var(--navy-primary); font-size: 1.25rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>⏳</span> Pending Join Requests ({{ pending_requests.count }})
+                </h3>
+                <span class="paw-badge badge-warning">Awaiting Review</span>
+            </div>
+
+            {% if pending_requests %}
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    {% for req in pending_requests %}
+                    <div style="border: 1px solid #fed7aa; background: #fffaf0; border-radius: 8px; padding: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <div>
+                                <strong style="color: var(--navy-primary); font-size: 1.05rem;">
+                                    <a href="{% url 'admin_volunteer_detail' req.volunteer.volunteer_id %}" style="text-decoration: none; color: inherit;">
+                                        {{ req.volunteer.user.get_full_name|default:req.volunteer.user.username }}
+                                    </a>
+                                </strong>
+                                <span style="font-size: 0.85rem; color: #666; margin-left: 0.5rem;">
+                                    @{{ req.volunteer.user.username }} &bull; Preference: {{ req.volunteer.get_preference_display }}
+                                </span>
+                            </div>
+                            <span style="font-size: 0.82rem; color: #777;">
+                                Requested: {{ req.assigned_date|date:"M d, Y" }}
+                            </span>
+                        </div>
+
+                        <div style="font-size: 0.88rem; color: #444; margin-bottom: 0.5rem;">
+                            <strong>Skills:</strong> {{ req.volunteer.skills }} &bull;
+                            <strong>Availability:</strong> {{ req.volunteer.availability }}
+                        </div>
+
+                        {% if req.request_notes %}
+                            <div style="background: #ffffff; border: 1px solid #fde68a; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.88rem; color: #555; margin-bottom: 0.75rem;">
+                                <strong>Volunteer's Note:</strong> "{{ req.request_notes }}"
+                            </div>
+                        {% endif %}
+
+                        <!-- Decision Form -->
+                        <form method="POST" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; border-top: 1px dashed #fed7aa; padding-top: 0.75rem;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="review_request">
+                            <input type="hidden" name="assignment_id" value="{{ req.assignment_id }}">
+
+                            <input type="text" name="admin_response_notes" placeholder="Optional notes for volunteer..." class="paw-input" style="flex: 1; min-width: 200px; padding: 0.35rem 0.65rem; font-size: 0.85rem;">
+
+                            <button type="submit" name="decision" value="Approved" class="paw-btn paw-btn-primary" style="padding: 0.35rem 0.85rem; font-size: 0.85rem;">
+                                Approve & Confirm
+                            </button>
+                            <button type="submit" name="decision" value="Rejected" class="paw-btn paw-btn-secondary" style="padding: 0.35rem 0.85rem; font-size: 0.85rem; color: #c62828;">
+                                Reject
+                            </button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: #777; margin: 0; padding: 0.5rem 0;">No pending join requests.</p>
+            {% endif %}
+        </div>
+
+        <!-- 2. CONFIRMED VOLUNTEER TEAM ROSTER -->
+        <div class="paw-card mb-4" style="border-top: 4px solid #2e7d32;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3 style="color: var(--navy-primary); font-size: 1.25rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>👥</span> Confirmed Volunteers ({{ confirmed_volunteers.count }} / {{ activity.capacity }})
+                </h3>
+                <span class="paw-badge badge-success">Approved Team</span>
+            </div>
+
+            {% if confirmed_volunteers %}
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    {% for assign in confirmed_volunteers %}
+                    <div style="border: 1px solid var(--border-color); border-radius: 8px; padding: 0.85rem 1rem; background: #ffffff;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                            <div>
+                                <strong style="color: var(--navy-primary); font-size: 1.05rem;">
+                                    <a href="{% url 'admin_volunteer_detail' assign.volunteer.volunteer_id %}" style="text-decoration: none; color: inherit;">
+                                        {{ assign.volunteer.user.get_full_name|default:assign.volunteer.user.username }}
+                                    </a>
+                                </strong>
+                                <span style="font-size: 0.85rem; color: #666; margin-left: 0.5rem;">
+                                    @{{ assign.volunteer.user.username }} &bull; {{ assign.volunteer.user.email }}
+                                </span>
+                            </div>
+                            <span class="paw-badge badge-success">{{ assign.completion_status }}</span>
+                        </div>
+
+                        <div style="font-size: 0.88rem; color: #555; margin-bottom: 0.5rem;">
+                            <strong>Contact:</strong> {{ assign.volunteer.contact|default:assign.volunteer.user.profile.phone|default:"-" }} &bull;
+                            <strong>Skills:</strong> {{ assign.volunteer.skills|truncatewords:8 }}
+                        </div>
+
+                        {% if assign.admin_response_notes %}
+                            <div style="font-size: 0.82rem; color: #166534; margin-bottom: 0.5rem;">
+                                <strong>Admin Note:</strong> {{ assign.admin_response_notes }}
+                            </div>
+                        {% endif %}
+
+                        <!-- Attendance Tracking -->
+                        <form method="POST" style="display: flex; gap: 0.5rem; align-items: center; border-top: 1px dashed var(--border-color); padding-top: 0.65rem; margin-top: 0.5rem;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="record_attendance">
+                            <input type="hidden" name="assignment_id" value="{{ assign.assignment_id }}">
+
+                            <span style="font-size: 0.82rem; font-weight: bold; color: #555;">Record Attendance:</span>
+                            <button type="submit" name="attendance_status" value="Completed" class="paw-btn paw-btn-primary" style="padding: 0.25rem 0.65rem; font-size: 0.8rem; background: #2e7d32; border: none;">
+                                Mark Completed 🏆
+                            </button>
+                            <button type="submit" name="attendance_status" value="Absent" class="paw-btn paw-btn-secondary" style="padding: 0.25rem 0.65rem; font-size: 0.8rem; color: #888;">
+                                Mark Absent
+                            </button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: #777; margin: 0; padding: 0.5rem 0;">No approved volunteers yet for this opportunity.</p>
+            {% endif %}
+        </div>
+
+        <!-- 3. COMPLETED OR PAST PARTICIPATION -->
+        {% if completed_or_past %}
+        <div class="paw-card mb-4" style="opacity: 0.9;">
+            <h3 style="color: var(--navy-primary); font-size: 1.15rem; margin-bottom: 0.75rem;">
+                <span>📜</span> Attendance & Completion History ({{ completed_or_past.count }})
+            </h3>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                {% for past in completed_or_past %}
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--border-color);">
+                    <span><strong>{{ past.volunteer.user.get_full_name|default:past.volunteer.user.username }}</strong> (@{{ past.volunteer.user.username }})</span>
+                    {% if past.completion_status == 'Completed' %}
+                        <span class="paw-badge badge-success">Completed</span>
+                    {% else %}
+                        <span class="paw-badge badge-secondary">Absent</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 4. WITHDRAWN OR REJECTED (LOG) -->
+        {% if withdrawn_or_rejected %}
+        <div class="paw-card" style="opacity: 0.85;">
+            <h3 style="color: #666; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Withdrawn or Rejected Requests ({{ withdrawn_or_rejected.count }})
+            </h3>
+            <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.85rem; color: #777;">
+                {% for wr in withdrawn_or_rejected %}
+                    <li>
+                        {{ wr.volunteer.user.username }} &bull; Status: {{ wr.completion_status }}
+                        {% if wr.admin_response_notes %}(Reason: {{ wr.admin_response_notes }}){% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

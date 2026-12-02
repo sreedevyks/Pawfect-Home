@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Withdraw Application #{{ app.application_id }} - Pawfect Home{% endblock %}
+
+{% block content %}
+<div class="paw-container form-page-wrapper">
+    <div class="paw-card confirm-delete-card text-center">
+        <div class="delete-icon">⚠️</div>
+        <span class="paw-badge badge-pink">Confirm Withdrawal</span>
+        <h2 class="confirm-title">Withdraw Adoption Application?</h2>
+        <p class="confirm-desc">
+            Are you sure you want to withdraw your adoption application for <strong>{{ app.pet.name }}</strong> (Application #{{ app.application_id }})?
+            This will mark the application as withdrawn.
+        </p>
+
+        <form method="POST" class="delete-form">
+            {% csrf_token %}
+            <div class="confirm-actions">
+                <button type="submit" class="paw-btn paw-btn-primary delete-confirm-btn">
+                    Yes, Withdraw Application
+                </button>
+                <a href="{% url 'my_applications' %}" class="paw-btn paw-btn-secondary">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

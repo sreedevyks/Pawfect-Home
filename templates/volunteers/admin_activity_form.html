@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if is_edit %}Edit Duty / Activity: {{ activity.title }}{% else %}Schedule New Volunteer Work{% endif %} | Admin Panel{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <a href="{% url 'admin_activity_list' %}" class="back-link">&larr; Back to Activities List</a>
+        <div class="paw-badge badge-blue">Admin Control Panel 📅</div>
+        <h1 class="page-title">
+            {% if is_edit %}Edit Work: {{ activity.title }}{% else %}Schedule Volunteer Work{% endif %}
+        </h1>
+        <p class="page-subtitle">
+            Configure ongoing Regular Duties (recurring schedules & shifts) or Special Activities (specific event date & times).
+        </p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container" style="max-width: 760px;">
+        <div class="paw-card">
+            <form method="POST" id="activityForm">
+                {% csrf_token %}
+
+                <!-- Work Category Picker -->
+                <div class="form-group mb-4" style="background: var(--pastel-blue-light); padding: 1.25rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <label class="form-label" for="{{ form.category.id_for_label }}" style="font-weight: bold; color: var(--navy-primary); font-size: 1.05rem;">
+                        {{ form.category.label }} <span class="text-danger">*</span>
+                    </label>
+                    {{ form.category }}
+                    <small class="text-muted" style="display: block; margin-top: 0.35rem;">
+                        <strong>Regular Volunteer Duty:</strong> Ongoing duties (feeding, cleaning, dog walking, grooming) - recurring schedules.<br>
+                        <strong>Special Volunteer Activity:</strong> Scheduled events (adoption drives, vaccination camps, fundraisers) - specific date and times.
+                    </small>
+                    {% if form.category.errors %}
+                        <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.category.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label" for="{{ form.title.id_for_label }}">
+                        {{ form.title.label }} <span class="text-danger">*</span>
+                    </label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.title.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- SCHEDULING CONTAINER: DYNAMIC TOGGLE -->
+                
+                <!-- 1. SPECIAL ACTIVITY SCHEDULING BLOCK -->
+                <div id="specialActivityBlock" style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+                        <span style="font-size: 1.2rem;">📆</span>
+                        <h4 style="margin: 0; color: #1e40af; font-size: 1rem;">
+                            Special Event Scheduling (Specific Date & Duration)
+                        </h4>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label" for="{{ form.activity_date.id_for_label }}">
+                            Event Date <span class="text-danger">*</span>
+                        </label>
+                        {{ form.activity_date }}
+                        <small class="text-muted" style="display: block; margin-top: 0.25rem;">
+                            The calendar date on which this special event or drive takes place.
+                        </small>
+                        {% if form.activity_date.errors %}
+                            <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.activity_date.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label" for="{{ form.start_time.id_for_label }}">
+                                Start Time <span class="text-danger">*</span>
+                            </label>
+                            {{ form.start_time }}
+                            {% if form.start_time.errors %}
+                                <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.start_time.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="{{ form.end_time.id_for_label }}">
+                                End Time <span class="text-danger">*</span>
+                            </label>
+                            {{ form.end_time }}
+                            {% if form.end_time.errors %}
+                                <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.end_time.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. REGULAR DUTY SCHEDULING BLOCK -->
+                <div id="regularDutyBlock" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+                        <span style="font-size: 1.2rem;">🔄</span>
+                        <h4 style="margin: 0; color: #166534; font-size: 1rem;">
+                            Regular Duty Scheduling (Ongoing Recurrence & Shifts)
+                        </h4>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label" for="{{ form.recurring_schedule.id_for_label }}">
+                            Recurrence Pattern <span class="text-danger">*</span>
+                        </label>
+                        {{ form.recurring_schedule }}
+                        <small class="text-muted" style="display: block; margin-top: 0.25rem;">
+                            Choose when this ongoing duty recurs: Daily, Weekly, Weekdays, Weekends, or Custom Days.
+                        </small>
+                        {% if form.recurring_schedule.errors %}
+                            <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.recurring_schedule.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label" for="{{ form.schedule_details.id_for_label }}">
+                            Shift Timings & Custom Days Details <span class="text-danger">*</span>
+                        </label>
+                        {{ form.schedule_details }}
+                        <small class="text-muted" style="display: block; margin-top: 0.25rem;">
+                            Specify shift timings (e.g. <em>"Morning shift: 8:00 AM - 10:30 AM"</em>) or custom days (e.g. <em>"Every Tuesday & Friday, 3:00 PM - 5:00 PM"</em>).
+                        </small>
+                        {% if form.schedule_details.errors %}
+                            <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.schedule_details.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.activity_date.id_for_label }}">
+                            Effective Start Date (Optional)
+                        </label>
+                        <input type="date" name="regular_start_date" id="id_regular_start_date" class="paw-input" value="{{ form.activity_date.value|date:'Y-m-d'|default:'' }}">
+                        <small class="text-muted" style="display: block; margin-top: 0.25rem;">
+                            Optional: Date when this recurring duty begins or becomes open for volunteers.
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Capacity & Location -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.capacity.id_for_label }}">
+                            {{ form.capacity.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.capacity }}
+                        {% if form.capacity.errors %}
+                            <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.capacity.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.status.id_for_label }}">
+                            {{ form.status.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.status }}
+                        {% if form.status.errors %}
+                            <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.status.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label" for="{{ form.location.id_for_label }}">
+                        {{ form.location.label }} <span class="text-danger">*</span>
+                    </label>
+                    {{ form.location }}
+                    {% if form.location.errors %}
+                        <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.location.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group mb-4">
+                    <label class="form-label" for="{{ form.description.id_for_label }}">
+                        {{ form.description.label }} <span class="text-danger">*</span>
+                    </label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.description.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <a href="{% url 'admin_activity_list' %}" class="paw-btn paw-btn-secondary">
+                        Cancel
+                    </a>
+                    <button type="submit" class="paw-btn paw-btn-primary">
+                        {% if is_edit %}Save Changes{% else %}Schedule Work{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Dynamic display script to show the appropriate scheduling fields based on category -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var categorySelect = document.getElementById('id_category');
+    var specialBlock = document.getElementById('specialActivityBlock');
+    var regularBlock = document.getElementById('regularDutyBlock');
+    var mainDateInput = document.getElementById('id_activity_date');
+    var regularDateInput = document.getElementById('id_regular_start_date');
+
+    function updateSchedulingDisplay() {
+        if (!categorySelect) return;
+        var val = categorySelect.value;
+        if (val === 'Regular Duty') {
+            specialBlock.style.display = 'none';
+            regularBlock.style.display = 'block';
+        } else {
+            specialBlock.style.display = 'block';
+            regularBlock.style.display = 'none';
+        }
+    }
+
+    if (categorySelect) {
+        categorySelect.addEventListener('change', updateSchedulingDisplay);
+        updateSchedulingDisplay();
+    }
+
+    // Sync optional start date if Regular Duty
+    var form = document.getElementById('activityForm');
+    if (form) {
+        form.addEventListener('submit', function() {
+            if (categorySelect && categorySelect.value === 'Regular Duty') {
+                if (regularDateInput && regularDateInput.value) {
+                    mainDateInput.value = regularDateInput.value;
+                } else {
+                    mainDateInput.value = '';
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

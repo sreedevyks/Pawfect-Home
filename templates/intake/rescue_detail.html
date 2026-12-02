@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Rescue Report #{{ report.report_id }} - Pawfect Home{% endblock %}
+
+{% block content %}
+<div class="paw-container pet-detail-wrapper">
+    <nav class="detail-breadcrumb">
+        <a href="{% url 'home' %}">Home</a> &gt;
+        <a href="{% url 'my_requests' %}">My Requests</a> &gt;
+        <span>Rescue Report #{{ report.report_id }}</span>
+    </nav>
+
+    <div class="paw-card detail-card">
+        <div class="detail-header">
+            <div>
+                <span class="paw-badge badge-pink">Reference #RES-{{ report.report_id }}</span>
+                <h1 class="detail-name mt-1">{{ report.species }} Rescue</h1>
+                <p class="detail-subtitle">Reported on {{ report.report_date }} at {{ report.location }}</p>
+            </div>
+            <div>
+                {% if report.status == 'Rescued' %}
+                    <span class="paw-badge badge-mint detail-status-badge">Rescued 🐾</span>
+                {% elif report.status == 'Rescue arranged' %}
+                    <span class="paw-badge badge-blue detail-status-badge">Team Dispatched 🚑</span>
+                {% else %}
+                    <span class="paw-badge badge-cream detail-status-badge">{{ report.status }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h3 class="section-heading">Location Found</h3>
+            <p class="description-text"><strong>{{ report.location }}</strong></p>
+        </div>
+
+        <div class="detail-section">
+            <h3 class="section-heading">Animal Condition & Observations</h3>
+            <div class="environment-display-box">
+                {{ report.description|linebreaks }}
+            </div>
+        </div>
+
+        <div class="app-footer-actions">
+            <a href="{% url 'my_requests' %}" class="paw-btn paw-btn-secondary">
+                &larr; Back to My Reports
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

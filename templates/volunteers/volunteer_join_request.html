@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Request to Join: {{ activity.title }} | Pawfect Home{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <a href="{% url 'volunteer_dashboard' %}" class="back-link">&larr; Back to Volunteer Dashboard</a>
+        <div class="paw-badge badge-blue">Opportunity Participation Request 🤝</div>
+        <h1 class="page-title">{{ activity.title }}</h1>
+        <p class="page-subtitle">
+            {% if activity.category == 'Regular Duty' %}
+                🔄 Category: <strong>Regular Volunteer Duty</strong> &bull; Recurrence: <strong>{{ activity.get_recurring_schedule_display }}</strong>
+            {% else %}
+                🎉 Category: <strong>Special Volunteer Activity</strong> &bull; Event Date: <strong>{{ activity.activity_date|date:"l, F d, Y" }}</strong>
+            {% endif %}
+        </p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container" style="max-width: 700px;">
+        <div class="paw-card">
+            <!-- Opportunity Details Card -->
+            <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 1.25rem; margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+                    <div>
+                        <h3 style="color: var(--navy-primary); margin: 0 0 0.25rem 0;">{{ activity.title }}</h3>
+                        <span class="paw-badge {% if activity.category == 'Regular Duty' %}badge-success{% else %}badge-blue{% endif %}">
+                            {{ activity.get_category_display }}
+                        </span>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="font-size: 0.88rem; color: #555; display: block;">Available Slots</span>
+                        <strong style="font-size: 1.15rem; color: var(--navy-primary);">{{ activity.available_slots }} / {{ activity.capacity }}</strong>
+                    </div>
+                </div>
+
+                <div style="background: #f8fafc; border-radius: 8px; padding: 0.85rem; font-size: 0.92rem; margin-bottom: 1rem;">
+                    {% if activity.category == 'Regular Duty' %}
+                        <p style="margin: 0 0 0.35rem 0;"><strong>🔄 Recurrence:</strong> {{ activity.get_recurring_schedule_display }}</p>
+                        {% if activity.schedule_details %}
+                            <p style="margin: 0 0 0.35rem 0;"><strong>⏱️ Shift / Custom Days:</strong> {{ activity.schedule_details }}</p>
+                        {% endif %}
+                        {% if activity.activity_date %}
+                            <p style="margin: 0 0 0.35rem 0;"><strong>📅 Effective From:</strong> {{ activity.activity_date|date:"F d, Y" }}</p>
+                        {% endif %}
+                    {% else %}
+                        <p style="margin: 0 0 0.35rem 0;"><strong>📆 Event Date:</strong> {{ activity.activity_date|date:"l, F d, Y" }}</p>
+                        {% if activity.start_time and activity.end_time %}
+                            <p style="margin: 0 0 0.35rem 0;"><strong>⏱️ Event Time:</strong> {{ activity.start_time|time:"g:i A" }} - {{ activity.end_time|time:"g:i A" }}</p>
+                        {% elif activity.schedule_details %}
+                            <p style="margin: 0 0 0.35rem 0;"><strong>⏱️ Duration:</strong> {{ activity.schedule_details }}</p>
+                        {% endif %}
+                    {% endif %}
+                    <p style="margin: 0;"><strong>📍 Location:</strong> {{ activity.location }}</p>
+                </div>
+
+                <p style="color: #444; line-height: 1.5; margin: 0; font-size: 0.95rem;">
+                    {{ activity.description }}
+                </p>
+            </div>
+
+            <!-- Join Request Form -->
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="form-group mb-4">
+                    <label class="form-label" for="{{ form.request_notes.id_for_label }}">
+                        {{ form.request_notes.label }}
+                    </label>
+                    {{ form.request_notes }}
+                    <small class="text-muted" style="display: block; margin-top: 0.35rem;">
+                        Our volunteer coordinator will review your request and confirm your spot based on team capacity.
+                    </small>
+                    {% if form.request_notes.errors %}
+                        <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.request_notes.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <a href="{% url 'volunteer_dashboard' %}" class="paw-btn paw-btn-secondary">
+                        Cancel
+                    </a>
+                    <button type="submit" class="paw-btn paw-btn-primary">
+                        Submit Request to Join &rarr;
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Report Stray or Injured Animal - Pawfect Home{% endblock %}
+
+{% block content %}
+<div class="paw-container form-page-wrapper">
+    <div class="paw-card form-container-card">
+        <div class="form-header text-center">
+            <span class="paw-badge badge-pink">Rescue Assistance 🚑</span>
+            <h1 class="page-title">Report a Stray, Abandoned, or Injured Animal</h1>
+            <p class="page-subtitle">
+                Thank you for looking out for our vulnerable animal friends. Please share the exact location and condition so our shelter rescue team can mobilize assistance promptly.
+            </p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="paw-styled-form">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-grid">
+                <!-- Species -->
+                <div class="form-group">
+                    <label class="form-label">Species *</label>
+                    {{ form.species }}
+                    {{ form.species.errors }}
+                </div>
+
+                <!-- Condition -->
+                <div class="form-group">
+                    <label class="form-label">{{ form.is_injured_or_sick.label }} *</label>
+                    {{ form.is_injured_or_sick }}
+                    {{ form.is_injured_or_sick.errors }}
+                </div>
+
+                <!-- Exact Location -->
+                <div class="form-group form-col-full">
+                    <label class="form-label">Exact Location / Landmark *</label>
+                    {{ form.location }}
+                    {{ form.location.errors }}
+                    <small class="field-help">Include landmark, building name, road name, or GPS reference.</small>
+                </div>
+
+                <!-- Estimated Age -->
+                <div class="form-group">
+                    <label class="form-label">{{ form.estimated_age.label }}</label>
+                    {{ form.estimated_age }}
+                    {{ form.estimated_age.errors }}
+                </div>
+
+                <!-- Time Spotted -->
+                <div class="form-group">
+                    <label class="form-label">{{ form.date_spotted.label }} *</label>
+                    {{ form.date_spotted }}
+                    {{ form.date_spotted.errors }}
+                </div>
+
+                <!-- Reporter Contact -->
+                <div class="form-group">
+                    <label class="form-label">{{ form.reporter_contact.label }}</label>
+                    {{ form.reporter_contact }}
+                    {{ form.reporter_contact.errors }}
+                </div>
+
+                <!-- Photo -->
+                <div class="form-group">
+                    <label class="form-label">{{ form.animal_photo.label }}</label>
+                    {{ form.animal_photo }}
+                    {{ form.animal_photo.errors }}
+                </div>
+
+                <!-- Description -->
+                <div class="form-group form-col-full">
+                    <label class="form-label">Animal Appearance & Immediate Observations *</label>
+                    {{ form.description }}
+                    {{ form.description.errors }}
+                </div>
+            </div>
+
+            <div class="form-button-row">
+                <button type="submit" class="paw-btn paw-btn-primary">
+                    <span>🚨</span> Submit Rescue Report
+                </button>
+                <a href="{% url 'home' %}" class="paw-btn paw-btn-secondary">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

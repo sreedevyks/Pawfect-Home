@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ feature_name }} - Coming Soon | Pawfect Home{% endblock %}
+
+{% block content %}
+<section class="coming-soon-section">
+    <div class="paw-container text-center">
+        <div class="paw-card coming-soon-card">
+            <div class="coming-soon-icon">🐾</div>
+            <span class="paw-badge badge-blue">In Development</span>
+            <h2 class="coming-soon-title">{{ feature_name }}</h2>
+            <p class="coming-soon-desc">
+                We are actively building this module in our upcoming development stages! 
+                Stay tuned as we craft a loving experience for animals and adopters.
+            </p>
+            <div class="coming-soon-actions">
+                <a href="{% url 'home' %}" class="paw-btn paw-btn-primary">
+                    <span>🏠</span> Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

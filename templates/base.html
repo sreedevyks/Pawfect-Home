@@ -1,0 +1,312 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Pawfect Home - Animal Welfare & Pet Adoption{% endblock %}</title>
+
+    <!-- Google Fonts Nunito & Quicksand are loaded inside style.css -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- Header & Navigation Bar -->
+    <header class="paw-navbar {% if is_admin_user %}paw-navbar-admin{% endif %}">
+        <div class="paw-container nav-container">
+            <a href="{% url 'home' %}" class="brand-logo">
+                <span class="logo-icon">🐾</span>
+                <span class="logo-text">Pawfect<span class="logo-highlight">Home</span></span>
+            </a>
+
+            <!-- Mobile Controls: Always-visible Bell + Hamburger -->
+            <div class="nav-mobile-controls">
+                {% if user.is_authenticated %}
+                <a href="{% url 'notification_center' %}" class="nav-bell-link" aria-label="Notifications" title="Notifications">
+                    <span class="nav-bell-icon">🔔</span>
+                    {% if unread_notifications_count > 0 %}
+                    <span class="nav-bell-badge">{{ unread_notifications_count }}</span>
+                    {% endif %}
+                </a>
+                {% endif %}
+                <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navMenu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="nav-menu" id="navMenu" aria-label="Primary Navigation">
+                {% with url_name=request.resolver_match.url_name %}
+                <ul class="nav-links">
+                    <li class="nav-item">
+                        <a href="{% url 'home' %}" class="nav-link {% if url_name == 'home' %}active{% endif %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'about' %}" class="nav-link {% if url_name == 'about' %}active{% endif %}">About Us</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'pet_list' %}" class="nav-link {% if url_name == 'pet_list' or url_name == 'pet_detail' %}active{% endif %}">Browse Pets</a>
+                    </li>
+
+                    {% if not is_admin_user %}
+                    <!-- Grouped Public / Community Dropdown (Hidden from Admin) -->
+                    <li class="nav-item has-dropdown">
+                        <button type="button" class="nav-link nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+                            Get Involved
+                        </button>
+                        <ul class="nav-dropdown-menu">
+                            {% if can_sponsor %}
+                            <li><a href="{% url 'sponsor_browse' %}" class="nav-dropdown-link {% if url_name == 'sponsor_browse' or url_name == 'sponsor_pet' %}active{% endif %}">Sponsor an Animal</a></li>
+                            {% endif %}
+                            {% if can_donate %}
+                            <li><a href="{% url 'donate' %}" class="nav-dropdown-link {% if url_name == 'donate' %}active{% endif %}">Donate</a></li>
+                            {% endif %}
+                            <li><a href="{% url 'volunteer_register' %}" class="nav-dropdown-link {% if url_name == 'volunteer_register' %}active{% endif %}">Volunteer</a></li>
+                            {% if is_non_admin_user %}
+                            <li><a href="{% url 'report_rescue' %}" class="nav-dropdown-link {% if url_name == 'report_rescue' %}active{% endif %}">Report Animal</a></li>
+                            {% endif %}
+                            {% if can_surrender %}
+                            <li><a href="{% url 'surrender_pet' %}" class="nav-dropdown-link {% if url_name == 'surrender_pet' %}active{% endif %}">Surrender Pet</a></li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                    {% endif %}
+
+                    <li class="nav-item">
+                        <a href="{% url 'contact' %}" class="nav-link {% if url_name == 'contact' %}active{% endif %}">Contact Us</a>
+                    </li>
+
+                    {% if user.is_authenticated %}
+                        {% if is_admin_user %}
+                        <li class="nav-item">
+                            <a href="{% url 'admin_dashboard' %}" class="nav-link {% if url_name == 'admin_dashboard' %}active{% endif %}">Dashboard</a>
+                        </li>
+                        <li class="nav-item has-dropdown">
+                            <button type="button" class="nav-link nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+                                Manage
+                            </button>
+                            <ul class="nav-dropdown-menu">
+                                <li><a href="{% url 'admin_adoption_list' %}" class="nav-dropdown-link {% if url_name == 'admin_adoption_list' or url_name == 'admin_adoption_detail' %}active{% endif %}">Adoptions</a></li>
+                                <li><a href="{% url 'admin_intake_list' %}" class="nav-dropdown-link {% if url_name == 'admin_intake_list' %}active{% endif %}">Manage Intake Requests</a></li>
+                                <li><a href="{% url 'admin_volunteer_list' %}" class="nav-dropdown-link {% if url_name == 'admin_volunteer_list' %}active{% endif %}">Volunteers</a></li>
+                                <li><a href="{% url 'admin_activity_list' %}" class="nav-dropdown-link {% if url_name == 'admin_activity_list' %}active{% endif %}">Activities</a></li>
+                                <li><a href="{% url 'admin_donation_list' %}" class="nav-dropdown-link {% if url_name == 'admin_donation_list' %}active{% endif %}">Donations</a></li>
+                                <li><a href="{% url 'admin_sponsorship_list' %}" class="nav-dropdown-link {% if url_name == 'admin_sponsorship_list' %}active{% endif %}">Sponsorships</a></li>
+                                <li><a href="{% url 'admin_follow_up_list' %}" class="nav-dropdown-link {% if url_name == 'admin_follow_up_list' or url_name == 'admin_follow_up_detail' %}active{% endif %}">Follow-ups</a></li>
+                                <li class="nav-dropdown-divider"></li>
+                                <li><a href="{% url 'finance_dashboard' %}" class="nav-dropdown-link {% if url_name == 'finance_dashboard' %}active{% endif %}">Finance Dashboard</a></li>
+                                <li><a href="{% url 'admin_reports_analytics' %}" class="nav-dropdown-link {% if url_name == 'admin_reports_analytics' %}active{% endif %}">Operational Reports</a></li>
+                            </ul>
+                        </li>
+
+                        {% elif user_role == 'Adopter' %}
+                        <li class="nav-item">
+                            <a href="{% url 'adopter_dashboard' %}" class="nav-link {% if url_name == 'adopter_dashboard' %}active{% endif %}">Dashboard</a>
+                        </li>
+                        <li class="nav-item has-dropdown">
+                            <button type="button" class="nav-link nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+                                My Portal
+                            </button>
+                            <ul class="nav-dropdown-menu">
+                                <li><a href="{% url 'user_profile' %}" class="nav-dropdown-link {% if url_name == 'user_profile' %}active{% endif %}">My Profile</a></li>
+                                <li><a href="{% url 'my_applications' %}" class="nav-dropdown-link {% if url_name == 'my_applications' or url_name == 'application_detail' %}active{% endif %}">My Applications</a></li>
+                                <li><a href="{% url 'my_followups' %}" class="nav-dropdown-link {% if url_name == 'my_followups' %}active{% endif %}">My Follow-ups</a></li>
+                                <li><a href="{% url 'my_contributions' %}" class="nav-dropdown-link {% if url_name == 'my_contributions' %}active{% endif %}">My Contributions</a></li>
+                                <li><a href="{% url 'my_requests' %}" class="nav-dropdown-link {% if url_name == 'my_requests' %}active{% endif %}">My Reports</a></li>
+                            </ul>
+                        </li>
+
+                        {% elif user_role == 'Pet Owner' %}
+                        <li class="nav-item">
+                            <a href="{% url 'pet_owner_dashboard' %}" class="nav-link {% if url_name == 'pet_owner_dashboard' %}active{% endif %}">Dashboard</a>
+                        </li>
+                        <li class="nav-item has-dropdown">
+                            <button type="button" class="nav-link nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+                                My Portal
+                            </button>
+                            <ul class="nav-dropdown-menu">
+                                <li><a href="{% url 'user_profile' %}" class="nav-dropdown-link {% if url_name == 'user_profile' %}active{% endif %}">My Profile</a></li>
+                                <li><a href="{% url 'my_requests' %}" class="nav-dropdown-link {% if url_name == 'my_requests' %}active{% endif %}">My Requests</a></li>
+                                <li><a href="{% url 'my_applications' %}" class="nav-dropdown-link {% if url_name == 'my_applications' or url_name == 'application_detail' %}active{% endif %}">My Applications</a></li>
+                                <li><a href="{% url 'my_followups' %}" class="nav-dropdown-link {% if url_name == 'my_followups' %}active{% endif %}">My Follow-ups</a></li>
+                                <li><a href="{% url 'my_contributions' %}" class="nav-dropdown-link {% if url_name == 'my_contributions' %}active{% endif %}">My Contributions</a></li>
+                            </ul>
+                        </li>
+
+                        {% elif user_role == 'Volunteer' %}
+                        <li class="nav-item">
+                            <a href="{% url 'volunteer_dashboard' %}" class="nav-link {% if url_name == 'volunteer_dashboard' %}active{% endif %}">Dashboard</a>
+                        </li>
+                        <li class="nav-item has-dropdown">
+                            <button type="button" class="nav-link nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+                                My Portal
+                            </button>
+                            <ul class="nav-dropdown-menu">
+                                <li><a href="{% url 'user_profile' %}" class="nav-dropdown-link {% if url_name == 'user_profile' %}active{% endif %}">My Profile</a></li>
+                                <li><a href="{% url 'my_applications' %}" class="nav-dropdown-link {% if url_name == 'my_applications' or url_name == 'application_detail' %}active{% endif %}">My Applications</a></li>
+                                <li><a href="{% url 'my_followups' %}" class="nav-dropdown-link {% if url_name == 'my_followups' %}active{% endif %}">My Follow-ups</a></li>
+                                <li><a href="{% url 'my_contributions' %}" class="nav-dropdown-link {% if url_name == 'my_contributions' %}active{% endif %}">My Contributions</a></li>
+                                <li><a href="{% url 'my_requests' %}" class="nav-dropdown-link {% if url_name == 'my_requests' %}active{% endif %}">My Reports</a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+                {% endwith %}
+
+                <div class="nav-auth">
+                    {% if user.is_authenticated %}
+                    <div class="nav-item has-dropdown nav-user-dropdown" style="position: relative;">
+                        <button type="button" class="nav-user-pill nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true" style="cursor: pointer; border: none; font-family: inherit;">
+                            {% if user.profile.profile_photo %}
+                                <img src="{{ user.profile.profile_photo.url }}" alt="{{ user.username }}" class="nav-user-avatar-tiny" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover; margin-right: 4px; vertical-align: middle;">
+                            {% endif %}
+                            Hi, {{ user.first_name|default:user.username }}
+                        </button>
+                        <ul class="nav-dropdown-menu nav-dropdown-menu-right" style="min-width: 155px;">
+                            <li><a href="{% url 'user_profile' %}" class="nav-dropdown-link {% if url_name == 'user_profile' %}active{% endif %}">👤 My Profile</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Desktop In-App Notification Bell -->
+                    <a href="{% url 'notification_center' %}" class="nav-bell-link nav-bell-desktop" aria-label="Notifications" title="Notifications">
+                        <span class="nav-bell-icon">🔔</span>
+                        {% if unread_notifications_count > 0 %}
+                        <span class="nav-bell-badge">{{ unread_notifications_count }}</span>
+                        {% endif %}
+                    </a>
+
+                    <form method="POST" action="{% url 'logout' %}" style="display: inline; margin: 0; flex-shrink: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="paw-btn paw-btn-secondary auth-btn" style="white-space: nowrap; flex-shrink: 0;">
+                            Log Out
+                        </button>
+                    </form>
+                    {% else %}
+                    <a href="{% url 'login' %}" class="paw-btn paw-btn-secondary auth-btn">
+                        Log In
+                    </a>
+                    <a href="{% url 'signup' %}" class="paw-btn paw-btn-primary auth-btn">
+                        Sign Up
+                    </a>
+                    {% endif %}
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area for Child Templates -->
+    <main class="main-wrapper">
+        {% if messages %}
+        <div class="paw-container messages-container">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="paw-footer">
+        <div class="paw-container footer-content">
+            <div class="footer-brand">
+                <div class="brand-logo footer-logo">
+                    <span class="logo-icon">🐾</span>
+                    <span class="logo-text">Pawfect<span class="logo-highlight">Home</span></span>
+                </div>
+                <p class="footer-tagline">Every paw deserves a safe place and a loving home.</p>
+            </div>
+            <div class="footer-copy">
+                <p>&copy; 2026 Pawfect Home Animal Welfare &amp; Shelter Management. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Responsive Navigation & Accessible Dropdown Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const navToggle = document.getElementById('navToggle');
+            const navMenu = document.getElementById('navMenu');
+            const dropdownItems = document.querySelectorAll('.nav-item.has-dropdown');
+
+            function closeAllDropdowns(exceptItem) {
+                dropdownItems.forEach(function (item) {
+                    if (item !== exceptItem) {
+                        item.classList.remove('dropdown-open');
+                        const btn = item.querySelector('.nav-dropdown-toggle');
+                        if (btn) btn.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
+
+            if (navToggle && navMenu) {
+                navToggle.addEventListener('click', function () {
+                    const isOpen = navMenu.classList.toggle('nav-open');
+                    navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                });
+            }
+
+            dropdownItems.forEach(function (item) {
+                const toggleBtn = item.querySelector('.nav-dropdown-toggle');
+                if (toggleBtn) {
+                    toggleBtn.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        const willOpen = !item.classList.contains('dropdown-open');
+                        closeAllDropdowns(item);
+                        item.classList.toggle('dropdown-open', willOpen);
+                        toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                    });
+                }
+            });
+
+            // Close mobile menu when a navigation link is clicked
+            if (navMenu) {
+                navMenu.querySelectorAll('a.nav-link, a.nav-dropdown-link').forEach(function (link) {
+                    link.addEventListener('click', function () {
+                        navMenu.classList.remove('nav-open');
+                        if (navToggle) navToggle.setAttribute('aria-expanded', 'false');
+                        closeAllDropdowns(null);
+                    });
+                });
+            }
+
+            // Close dropdowns on outside click or Escape key
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('.paw-navbar')) {
+                    closeAllDropdowns(null);
+                    if (navMenu && navMenu.classList.contains('nav-open')) {
+                        navMenu.classList.remove('nav-open');
+                        if (navToggle) navToggle.setAttribute('aria-expanded', 'false');
+                    }
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    closeAllDropdowns(null);
+                    if (navMenu && navMenu.classList.contains('nav-open')) {
+                        navMenu.classList.remove('nav-open');
+                        if (navToggle) {
+                            navToggle.setAttribute('aria-expanded', 'false');
+                            navToggle.focus();
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

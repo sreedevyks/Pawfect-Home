@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Application #{{ app.application_id }} - Pawfect Home{% endblock %}
+
+{% block content %}
+<div class="paw-container pet-detail-wrapper">
+    <nav class="detail-breadcrumb">
+        <a href="{% url 'home' %}">Home</a> &gt;
+        <a href="{% url 'my_applications' %}">My Applications</a> &gt;
+        <span>Application #{{ app.application_id }}</span>
+    </nav>
+
+    <div class="paw-card detail-card">
+        <div class="detail-header">
+            <div>
+                <span class="paw-badge badge-blue">Application #{{ app.application_id }}</span>
+                <h1 class="detail-name mt-1">{{ app.pet.name }}</h1>
+                <p class="detail-subtitle">Applied by {{ app.adopter.first_name }} {{ app.adopter.last_name }} on {{ app.application_date }}</p>
+            </div>
+            <div>
+                {% if app.status == 'Approved' %}
+                    <span class="paw-badge badge-mint detail-status-badge">{{ app.status }} 🎉</span>
+                {% elif app.status == 'Under review' %}
+                    <span class="paw-badge badge-blue detail-status-badge">{{ app.status }} 🔍</span>
+                {% elif app.status == 'Completed' %}
+                    <span class="paw-badge badge-lavender detail-status-badge">Completed 🏡</span>
+                {% elif app.status == 'Rejected' %}
+                    <span class="paw-badge badge-pink detail-status-badge">{{ app.status }}</span>
+                {% else %}
+                    <span class="paw-badge badge-cream detail-status-badge">{{ app.status }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if app.status == 'Completed' and app.pet.status == 'Adopted' %}
+        <div class="completed-adoption-banner mb-3" style="margin-top: 0;">
+            <h4>🏡 Adoption Successfully Completed!</h4>
+            <p style="margin-bottom: 0;">
+                This pet has found a loving home. The adoption handover has been finalized for <strong>{{ app.pet.name }}</strong>.
+            </p>
+        </div>
+        {% endif %}
+
+        <!-- Associated Pet Summary Card -->
+        <div class="pet-app-preview-card mb-3">
+            <div class="pet-app-thumb">
+                {% with app.pet.photos.first as photo %}
+                    {% if photo and photo.image %}
+                        <img src="{{ photo.image.url }}" alt="{{ app.pet.name }}" class="app-thumb-img">
+                    {% else %}
+                        <div class="app-thumb-placeholder">🐾</div>
+                    {% endif %}
+                {% endwith %}
+            </div>
+            <div class="pet-app-details">
+                <h3><a href="{% url 'pet_detail' app.pet.pet_id %}">{{ app.pet.name }}</a></h3>
+                <p>{{ app.pet.species }} &bull; {{ app.pet.breed|default:"Mixed" }} &bull; {{ app.pet.age }} yrs &bull; Gender: {{ app.pet.gender }}</p>
+                <p>Shelter: <strong>{{ app.pet.shelter.name }}</strong> &bull; Care Fee: <strong>₹{{ app.pet.adoption_fee }}</strong></p>
+            </div>
+        </div>
+
+        <!-- Application Answers -->
+        <div class="detail-section">
+            <h3 class="section-heading">Why You Wish to Adopt {{ app.pet.name }}</h3>
+            <p class="description-text">{{ app.reason|linebreaks }}</p>
+        </div>
+
+        <div class="detail-section">
+            <h3 class="section-heading">Living Environment, Accommodation & Care Plan</h3>
+            <div class="environment-display-box">
+                {{ app.living_environment|default:"Standard background questionnaire filed."|linebreaks }}
+            </div>
+        </div>
+
+        <!-- Payment Ledger if exists -->
+        {% if app.payment %}
+        <div class="detail-section">
+            <h3 class="section-heading">Adoption Care Fee Payment Record 💳</h3>
+            <div class="payment-record-box">
+                <div class="pay-row">
+                    <span>Payment Status:</span>
+                    <strong>{{ app.payment.payment_status }}</strong>
+                </div>
+                <div class="pay-row">
+                    <span>Amount Recorded:</span>
+                    <strong>₹{{ app.payment.amount }}</strong>
+                </div>
+                <div class="pay-row">
+                    <span>Payment Method:</span>
+                    <strong>{{ app.payment.payment_method }}</strong>
+                </div>
+                <div class="pay-row">
+                    <span>Payment Date:</span>
+                    <strong>{{ app.payment.payment_date }}</strong>
+                </div>
+                {% if app.payment.transaction_reference %}
+                <div class="pay-row">
+                    <span>Reference / Receipt:</span>
+                    <strong>{{ app.payment.transaction_reference }}</strong>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="app-footer-actions">
+            <a href="{% url 'my_applications' %}" class="paw-btn paw-btn-secondary">
+                &larr; Back to My Applications
+            </a>
+            {% if app.status == 'Submitted' or app.status == 'Under review' %}
+                <a href="{% url 'application_cancel' app.application_id %}" class="paw-btn paw-btn-secondary delete-btn">
+                    Withdraw Application
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

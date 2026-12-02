@@ -1,0 +1,361 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Volunteer Opportunity Dashboard | Pawfect Home{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <div class="pets-header-flex">
+            <div>
+                <span class="paw-badge badge-blue">Volunteer Hub 🌟</span>
+                <h1 class="page-title">Welcome, {{ request.user.first_name|default:request.user.username }}!</h1>
+                <p class="page-subtitle">
+                    Discover available shelter opportunities matching your preference, manage join requests, and track your confirmed participation.
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'volunteer_register' %}" class="paw-btn paw-btn-secondary">
+                    Update My Profile & Preferences
+                </a>
+            </div>
+        </div>
+
+        <!-- Volunteer Profile Card / Status Banner -->
+        <div class="paw-card mb-4" style="margin-top: 1.5rem; background: #ffffff; border-left: 5px solid var(--accent-blue);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h3 style="color: var(--navy-primary); margin: 0 0 0.5rem 0;">
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </h3>
+                    <p style="margin: 0; color: #555; font-size: 0.95rem;">
+                        <strong>Email:</strong> {{ request.user.email }} &bull;
+                        <strong>Preferred Volunteering:</strong>
+                        <span class="paw-badge badge-blue" style="font-size: 0.85rem;">{{ volunteer_profile.get_preference_display }}</span>
+                    </p>
+                    <p style="margin: 0.35rem 0 0 0; color: #666; font-size: 0.92rem;">
+                        <strong>Availability:</strong> {{ volunteer_profile.availability|default:"Not specified" }} &bull;
+                        <strong>Skills:</strong> {{ volunteer_profile.skills|default:"Not specified" }}
+                    </p>
+                </div>
+                <div>
+                    {% if volunteer_profile.status == 'Active' %}
+                        <span class="paw-badge badge-success" style="font-size: 0.95rem; padding: 0.4rem 0.8rem;">Status: Active Volunteer ✨</span>
+                    {% elif volunteer_profile.status == 'Pending' %}
+                        <span class="paw-badge badge-warning" style="font-size: 0.95rem; padding: 0.4rem 0.8rem;">Status: Application Under Review ⏳</span>
+                    {% else %}
+                        <span class="paw-badge badge-danger" style="font-size: 0.95rem; padding: 0.4rem 0.8rem;">Status: Inactive</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if volunteer_profile.status == 'Pending' %}
+                <div style="margin-top: 1rem; padding: 0.75rem 1rem; background: #fffde7; border: 1px solid #fff59d; border-radius: 6px; color: #b78103; font-size: 0.88rem;">
+                    ℹ️ Your volunteer registration is currently pending review by our shelter administrator. Once approved, you will be able to submit "Request to Join" for available shelter duties and special events!
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container">
+
+        {% if volunteer_profile.status == 'Active' %}
+            <!-- SECTION 1: AVAILABLE REGULAR DUTIES (Matching preference) -->
+            {% if volunteer_profile.preference == 'Regular Duties' or volunteer_profile.preference == 'Both' %}
+            <div class="mb-5">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">
+                    <h2 style="font-size: 1.35rem; color: var(--navy-primary); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <span>🧹</span> Available Regular Duties
+                    </h2>
+                    <span class="paw-badge badge-success">Ongoing & Recurring</span>
+                </div>
+                <p style="color: #666; font-size: 0.9rem; margin-bottom: 1.25rem;">
+                    Daily or routine care responsibilities: feeding, cleaning enclosures, grooming, and dog walking.
+                </p>
+
+                {% if available_regular_duties %}
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem;">
+                        {% for opp in available_regular_duties %}
+                        <div class="paw-card" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid #4caf50;">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                                    <h3 style="font-size: 1.15rem; color: var(--navy-primary); margin: 0;">
+                                        {{ opp.title }}
+                                    </h3>
+                                    <span class="paw-badge badge-secondary" style="font-size: 0.78rem;">
+                                        {{ opp.available_slots }} slot(s) left
+                                    </span>
+                                </div>
+
+                                <!-- Schedule Box (No fake fixed event date) -->
+                                <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; font-size: 0.88rem;">
+                                    <p style="margin: 0 0 0.2rem 0; color: #166534; font-weight: bold;">
+                                        🔄 Recurrence: {{ opp.get_recurring_schedule_display }}
+                                    </p>
+                                    {% if opp.schedule_details %}
+                                        <p style="margin: 0; color: #374151;">
+                                            ⏱️ Shift / Days: {{ opp.schedule_details }}
+                                        </p>
+                                    {% endif %}
+                                </div>
+
+                                <p style="margin: 0 0 0.4rem 0; color: #555; font-size: 0.9rem;">
+                                    <strong>Location:</strong> 📍 {{ opp.location }}
+                                </p>
+                                <p style="margin: 0 0 1rem 0; color: #666; font-size: 0.9rem; line-height: 1.4;">
+                                    {{ opp.description|truncatewords:20 }}
+                                </p>
+                            </div>
+
+                            <div style="border-top: 1px solid var(--border-color); padding-top: 0.75rem; text-align: right;">
+                                <a href="{% url 'volunteer_join_request' opp.activity_id %}" class="paw-btn paw-btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.88rem; width: 100%;">
+                                    Request to Join Duty &rarr;
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="paw-card text-center" style="padding: 1.5rem;">
+                        <p style="color: #666; margin: 0;">No regular duty openings at this time.</p>
+                    </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- SECTION 2: AVAILABLE SPECIAL ACTIVITIES (Matching preference) -->
+            {% if volunteer_profile.preference == 'Special Activities' or volunteer_profile.preference == 'Both' %}
+            <div class="mb-5">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">
+                    <h2 style="font-size: 1.35rem; color: var(--navy-primary); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <span>🎉</span> Available Special Activities & Events
+                    </h2>
+                    <span class="paw-badge badge-blue">Scheduled Events</span>
+                </div>
+                <p style="color: #666; font-size: 0.9rem; margin-bottom: 1.25rem;">
+                    Scheduled events with specific dates and times: adoption camps, vaccination drives, fundraisers, community outreach.
+                </p>
+
+                {% if available_special_activities %}
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem;">
+                        {% for opp in available_special_activities %}
+                        <div class="paw-card" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid var(--accent-blue);">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                                    <h3 style="font-size: 1.15rem; color: var(--navy-primary); margin: 0;">
+                                        {{ opp.title }}
+                                    </h3>
+                                    <span class="paw-badge badge-secondary" style="font-size: 0.78rem;">
+                                        {{ opp.available_slots }} slot(s) left
+                                    </span>
+                                </div>
+
+                                <!-- Schedule Box (Specific event date and times) -->
+                                <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; font-size: 0.88rem;">
+                                    <p style="margin: 0 0 0.2rem 0; color: #1e40af; font-weight: bold;">
+                                        📆 Event Date: {{ opp.activity_date|date:"l, F d, Y" }}
+                                    </p>
+                                    {% if opp.start_time and opp.end_time %}
+                                        <p style="margin: 0; color: #374151;">
+                                            ⏱️ Time: {{ opp.start_time|time:"g:i A" }} - {{ opp.end_time|time:"g:i A" }}
+                                        </p>
+                                    {% elif opp.schedule_details %}
+                                        <p style="margin: 0; color: #374151;">
+                                            ⏱️ Duration: {{ opp.schedule_details }}
+                                        </p>
+                                    {% endif %}
+                                </div>
+
+                                <p style="margin: 0 0 0.4rem 0; color: #555; font-size: 0.9rem;">
+                                    <strong>Location:</strong> 📍 {{ opp.location }}
+                                </p>
+                                <p style="margin: 0 0 1rem 0; color: #666; font-size: 0.9rem; line-height: 1.4;">
+                                    {{ opp.description|truncatewords:20 }}
+                                </p>
+                            </div>
+
+                            <div style="border-top: 1px solid var(--border-color); padding-top: 0.75rem; text-align: right;">
+                                <a href="{% url 'volunteer_join_request' opp.activity_id %}" class="paw-btn paw-btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.88rem; width: 100%;">
+                                    Request to Join Activity &rarr;
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="paw-card text-center" style="padding: 1.5rem;">
+                        <p style="color: #666; margin: 0;">No special events currently open for registration.</p>
+                    </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        {% endif %}
+
+        <!-- SECTION 3: MY PARTICIPATION REQUESTS (Pending Review) -->
+        <div class="mb-5">
+            <h2 style="font-size: 1.35rem; color: var(--navy-primary); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span>⏳</span> My Participation Requests ({{ pending_requests|length }})
+            </h2>
+
+            {% if pending_requests %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem;">
+                    {% for req_assign in pending_requests %}
+                    <div class="paw-card" style="border-left: 4px solid #f57f17;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                            <h3 style="font-size: 1.1rem; color: var(--navy-primary); margin: 0;">
+                                {{ req_assign.activity.title }}
+                            </h3>
+                            <span class="paw-badge badge-warning">Pending Review ⏳</span>
+                        </div>
+
+                        <div style="margin: 0 0 0.35rem 0; font-size: 0.88rem; color: #555;">
+                            {% if req_assign.activity.category == 'Regular Duty' %}
+                                <p style="margin: 0; color: #166534; font-weight: 600;">
+                                    🔄 Recurring: {{ req_assign.activity.get_recurring_schedule_display }}
+                                    {% if req_assign.activity.schedule_details %}&bull; ⏱️ {{ req_assign.activity.schedule_details }}{% endif %}
+                                </p>
+                            {% else %}
+                                <p style="margin: 0; color: #1e40af; font-weight: 600;">
+                                    📆 Event Date: {{ req_assign.activity.activity_date|date:"M d, Y" }}
+                                    {% if req_assign.activity.start_time and req_assign.activity.end_time %}
+                                        &bull; ⏱️ {{ req_assign.activity.start_time|time:"g:i A" }} - {{ req_assign.activity.end_time|time:"g:i A" }}
+                                    {% endif %}
+                                </p>
+                            {% endif %}
+                        </div>
+
+                        {% if req_assign.request_notes %}
+                            <p style="margin: 0.4rem 0; font-size: 0.85rem; color: #666; background: #fafafa; padding: 0.4rem 0.6rem; border-radius: 4px;">
+                                <em>"{{ req_assign.request_notes }}"</em>
+                            </p>
+                        {% endif %}
+
+                        <div style="border-top: 1px dashed var(--border-color); padding-top: 0.65rem; margin-top: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 0.8rem; color: #888;">Requested on {{ req_assign.assigned_date|date:"M d, Y" }}</span>
+                            <a href="{% url 'volunteer_withdraw_request' req_assign.assignment_id %}" class="paw-btn paw-btn-secondary" style="padding: 0.25rem 0.6rem; font-size: 0.8rem; color: #c62828;">
+                                Withdraw Request
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="paw-card text-center" style="padding: 1.25rem;">
+                    <p style="color: #777; margin: 0;">You have no pending participation requests.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- SECTION 4: MY CONFIRMED DUTIES AND ACTIVITIES -->
+        <div class="mb-5">
+            <h2 style="font-size: 1.35rem; color: var(--navy-primary); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span>✅</span> My Confirmed Duties and Activities ({{ confirmed_participations|length }})
+            </h2>
+
+            {% if confirmed_participations %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem;">
+                    {% for assign in confirmed_participations %}
+                    <div class="paw-card" style="border-left: 4px solid #2e7d32; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                                <div>
+                                    <span class="paw-badge {% if assign.activity.category == 'Regular Duty' %}badge-success{% else %}badge-blue{% endif %}" style="font-size: 0.72rem; margin-bottom: 0.2rem; display: inline-block;">
+                                        {{ assign.activity.get_category_display }}
+                                    </span>
+                                    <h3 style="font-size: 1.15rem; color: var(--navy-primary); margin: 0;">
+                                        {{ assign.activity.title }}
+                                    </h3>
+                                </div>
+                                <span class="paw-badge badge-success">Approved / Confirmed ✨</span>
+                            </div>
+
+                            <div style="margin: 0 0 0.5rem 0; font-size: 0.9rem;">
+                                {% if assign.activity.category == 'Regular Duty' %}
+                                    <p style="margin: 0 0 0.25rem 0; color: #166534; font-weight: 600;">
+                                        🔄 Recurrence: {{ assign.activity.get_recurring_schedule_display }}
+                                    </p>
+                                    {% if assign.activity.schedule_details %}
+                                        <p style="margin: 0 0 0.25rem 0; color: #444;">
+                                            ⏱️ Shift: {{ assign.activity.schedule_details }}
+                                        </p>
+                                    {% endif %}
+                                {% else %}
+                                    <p style="margin: 0 0 0.25rem 0; color: #1e40af; font-weight: 600;">
+                                        📆 Event Date: {{ assign.activity.activity_date|date:"l, F d, Y" }}
+                                    </p>
+                                    {% if assign.activity.start_time and assign.activity.end_time %}
+                                        <p style="margin: 0 0 0.25rem 0; color: #444;">
+                                            ⏱️ Time: {{ assign.activity.start_time|time:"g:i A" }} - {{ assign.activity.end_time|time:"g:i A" }}
+                                        </p>
+                                    {% elif assign.activity.schedule_details %}
+                                        <p style="margin: 0 0 0.25rem 0; color: #444;">
+                                            ⏱️ Duration: {{ assign.activity.schedule_details }}
+                                        </p>
+                                    {% endif %}
+                                {% endif %}
+                                <p style="margin: 0; color: #555;">
+                                    <strong>Location:</strong> 📍 {{ assign.activity.location }}
+                                </p>
+                            </div>
+
+                            {% if assign.admin_response_notes %}
+                                <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 0.5rem 0.75rem; margin-bottom: 0.5rem; font-size: 0.85rem; color: #166534;">
+                                    <strong>Coordinator Note:</strong> {{ assign.admin_response_notes }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div style="border-top: 1px solid var(--border-color); padding-top: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 0.82rem; color: #777;">Slot Confirmed</span>
+                            <a href="{% url 'volunteer_withdraw_request' assign.assignment_id %}" class="paw-btn paw-btn-secondary" style="padding: 0.25rem 0.6rem; font-size: 0.8rem; color: #c62828;">
+                                Request Withdrawal
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="paw-card text-center" style="padding: 1.25rem;">
+                    <p style="color: #777; margin: 0;">You have no confirmed duties or activities at present.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- SECTION 5: COMPLETED PARTICIPATION HISTORY -->
+        <div>
+            <h2 style="font-size: 1.35rem; color: var(--navy-primary); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span>📜</span> Completed Participation ({{ completed_participations|length }})
+            </h2>
+
+            {% if completed_participations %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem;">
+                    {% for assign in completed_participations %}
+                    <div class="paw-card" style="opacity: 0.92;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
+                            <h3 style="font-size: 1.05rem; color: var(--navy-primary); margin: 0;">
+                                {{ assign.activity.title }}
+                            </h3>
+                            {% if assign.completion_status == 'Completed' %}
+                                <span class="paw-badge badge-success">Completed 🏆</span>
+                            {% else %}
+                                <span class="paw-badge badge-secondary">Absent</span>
+                            {% endif %}
+                        </div>
+                        <p style="margin: 0; font-size: 0.88rem; color: #666;">
+                            {{ assign.activity.get_category_display }} &bull; {{ assign.activity.location }}
+                        </p>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="paw-card text-center" style="padding: 1.25rem;">
+                    <p style="color: #777; margin: 0;">No completed participation records yet.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+{% endblock %}

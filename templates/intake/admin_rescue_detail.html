@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Review Rescue #{{ report.report_id }} - Pawfect Home Admin{% endblock %}
+
+{% block content %}
+<div class="paw-container pet-detail-wrapper">
+    <nav class="detail-breadcrumb">
+        <a href="{% url 'home' %}">Home</a> &gt;
+        <a href="{% url 'admin_intake_list' %}?tab=rescues">Intake Management</a> &gt;
+        <span>Review Rescue #{{ report.report_id }}</span>
+    </nav>
+
+    <div class="admin-review-layout">
+        <!-- Main Dossier -->
+        <div class="admin-review-main">
+            <div class="paw-card detail-card">
+                <div class="detail-header">
+                    <div>
+                        <span class="paw-badge badge-pink">Reference #RES-{{ report.report_id }}</span>
+                        <h1 class="detail-name mt-1">{{ report.species }} Rescue</h1>
+                        <p class="detail-subtitle">Location: {{ report.location }} &bull; Reported: {{ report.report_date }}</p>
+                    </div>
+                    <div>
+                        {% if report.status == 'Rescued' %}
+                            <span class="paw-badge badge-mint detail-status-badge">Rescued 🐾</span>
+                        {% elif report.status == 'Rescue arranged' %}
+                            <span class="paw-badge badge-blue detail-status-badge">Team Dispatched 🚑</span>
+                        {% elif report.status == 'Under review' %}
+                            <span class="paw-badge badge-blue detail-status-badge">{{ report.status }}</span>
+                        {% elif report.status == 'Closed' %}
+                            <span class="paw-badge badge-lavender detail-status-badge">{{ report.status }}</span>
+                        {% else %}
+                            <span class="paw-badge badge-cream detail-status-badge">{{ report.status }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3 class="section-heading">Spotting Location & Landmark</h3>
+                    <p class="description-text"><strong>{{ report.location }}</strong></p>
+                </div>
+
+                <div class="detail-section">
+                    <h3 class="section-heading">Animal Condition & Scene Notes</h3>
+                    <div class="environment-display-box">
+                        {{ report.description|linebreaks }}
+                    </div>
+                </div>
+
+                <!-- Convert to Pet on Rescue Admission -->
+                {% if not admitted_pet and report.status == 'Rescue arranged' or not admitted_pet and report.status == 'Rescued' %}
+                <div class="finalize-adoption-banner">
+                    <div>
+                        <h4>🚑 Animal Rescued & Admitted</h4>
+                        <p>This rescue report is marked <strong>{{ report.status }}</strong>. Confirm physical custody admission into Pawfect Home sanctuary to create the official Pet record.</p>
+                    </div>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="create_pet">
+                        <button type="submit" class="paw-btn paw-btn-primary" onclick="return confirm('Confirm rescue intake and register new Pet in custody?');">
+                            Confirm Physical Intake & Register Pet
+                        </button>
+                    </form>
+                </div>
+                {% elif admitted_pet %}
+                <div class="pet-app-preview-card mt-3">
+                    <div class="pet-app-thumb">🐾</div>
+                    <div class="pet-app-details">
+                        <h3>Shelter Pet: {{ admitted_pet.name }}</h3>
+                        <p>Status: <strong>{{ admitted_pet.status }}</strong> &bull; Admitted: {{ admitted_pet.intake_date }}</p>
+                        <a href="{% url 'pet_detail' admitted_pet.pet_id %}" class="paw-btn paw-btn-secondary btn-sm mt-1">
+                            View Pet Profile &rarr;
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar: Review Form -->
+        <div class="admin-review-sidebar">
+            <div class="paw-card admin-tool-card">
+                <h3 class="sidebar-tool-title">🚨 Rescue Dispatch & Status</h3>
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="review">
+
+                    <div class="form-group mb-2">
+                        <label class="form-label">Update Status *</label>
+                        {{ review_form.status }}
+                        {{ review_form.status.errors }}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label">Dispatch Notes / Rejection Reason</label>
+                        {{ review_form.review_notes }}
+                        {{ review_form.review_notes.errors }}
+                    </div>
+
+                    <button type="submit" class="paw-btn paw-btn-primary w-100">
+                        Update Status
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

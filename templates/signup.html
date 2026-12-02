@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up | Pawfect Home{% endblock %}
+
+{% block content %}
+
+<style>
+    .signup-section {
+        min-height: 75vh;
+        padding: 60px 20px;
+        background: #F4F8FC;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .signup-card {
+        width: 100%;
+        max-width: 600px;
+        background: #FFFFFF;
+        padding: 40px;
+        border-radius: 24px;
+        box-shadow: 0 8px 30px rgba(123, 175, 212, 0.15);
+    }
+
+    .signup-card h1 {
+        text-align: center;
+        color: #3B7FB8;
+        font-family: 'Nunito', sans-serif;
+        margin-bottom: 10px;
+    }
+
+    .signup-subtitle {
+        text-align: center;
+        color: #475A6E;
+        margin-bottom: 30px;
+    }
+
+    .signup-card form p {
+        margin-bottom: 18px;
+        color: #2C3E50;
+    }
+
+    .signup-card form label {
+        color: #2C3E50;
+        font-weight: 700;
+        display: block;
+    }
+
+    .signup-card small,
+    .signup-card .helptext,
+    .signup-card form ul {
+        display: block;
+        color: #475A6E;
+        font-size: 0.86rem;
+        line-height: 1.5;
+        margin-top: 6px;
+    }
+
+    .signup-card form ul {
+        padding-left: 1.25rem;
+    }
+
+    .signup-card input,
+    .signup-card textarea,
+    .signup-card select {
+        width: 100%;
+        padding: 12px 14px;
+        margin-top: 7px;
+        border: 1px solid #C5DAEC;
+        border-radius: 12px;
+        background: #FAFCFF;
+        color: #243447;
+        font-family: 'Nunito', sans-serif;
+        font-size: 15px;
+        box-sizing: border-box;
+    }
+
+    .signup-card input:focus,
+    .signup-card textarea:focus,
+    .signup-card select:focus {
+        outline: none;
+        border-color: #5BA4DF;
+        box-shadow: 0 0 5px rgba(91, 164, 223, 0.4);
+    }
+
+    .signup-button {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #5BA4DF 0%, #3B7FB8 100%);
+        color: white;
+        font-size: 17px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    .signup-button:hover {
+        background: #3B7FB8;
+    }
+
+    .signup-login {
+        text-align: center;
+        margin-top: 22px;
+        color: #475A6E;
+    }
+
+    .signup-login a {
+        color: #3B7FB8;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+    .signup-errors {
+        color: #B71C1C;
+        font-weight: 600;
+        margin-bottom: 15px;
+        display: block;
+    }
+
+    @media (max-width: 600px) {
+        .signup-card {
+            padding: 25px 20px;
+        }
+    }
+</style>
+
+<section class="signup-section">
+    <div class="signup-card">
+
+        <h1>Create Your Account 🐾</h1>
+
+        <p class="signup-subtitle">
+            Join Pawfect Home and help every paw find a loving home.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            {% if form.non_field_errors %}
+            <div class="signup-errors">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            {% for field in form %}
+            <p>
+                {{ field.label_tag }}
+                {{ field }}
+
+                {% for error in field.errors %}
+                <span class="signup-errors" style="margin-top: 6px; margin-bottom: 6px;">{{ error }}</span>
+                {% endfor %}
+
+                {% if field.help_text %}
+                <small>{{ field.help_text }}</small>
+                {% endif %}
+            </p>
+            {% endfor %}
+
+            <button type="submit" class="signup-button">
+                Create Account
+            </button>
+        </form>
+
+        <p class="signup-login">
+            Already have an account?
+            <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Log In</a>
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}

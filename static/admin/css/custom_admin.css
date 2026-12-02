@@ -1,0 +1,546 @@
+/* =====================================
+   PAWFECT HOME - LIGHT ADMIN THEME
+===================================== */
+
+:root,
+html[data-theme="dark"],
+html[data-theme="light"] {
+    color-scheme: light;
+
+    --primary: #89CFF0;
+    --secondary: #6CAAD9;
+    --accent: #D8B4F8;
+    --primary-fg: #FFFFFF;
+
+    --body-fg: #34495E;
+    --body-bg: #F4F8FC;
+    --header-color: #FFFFFF;
+    --header-branding-color: #FFFFFF;
+    --header-bg: #89CFF0;
+    --header-link-color: #FFFFFF;
+
+    --breadcrumbs-fg: #34495E;
+    --breadcrumbs-link-fg: #559BCB;
+    --breadcrumbs-bg: #EAF5FC;
+
+    --link-fg: #559BCB;
+    --link-hover-color: #8B70B5;
+
+    --hairline-color: #D5E5F2;
+    --border-color: #D5E5F2;
+    --darkened-bg: #F4F8FC;
+    --selected-bg: #EAF5FC;
+    --selected-row: #EBF5FB;
+}
+
+html,
+body,
+#container {
+    background: #F4F8FC !important;
+    color: #34495E !important;
+    font-family: 'Nunito', sans-serif;
+}
+
+/* Header */
+#header {
+    background: #89CFF0 !important;
+    color: #FFFFFF !important;
+    padding: 15px 25px;
+}
+
+#site-name a,
+#user-tools,
+#user-tools a {
+    color: #FFFFFF !important;
+}
+
+/* Main content */
+#content {
+    background: #F4F8FC !important;
+}
+
+#content h1 {
+    color: #34495E !important;
+}
+
+/* Model sections */
+.module,
+#changelist,
+.inline-group,
+#content-related {
+    background: #FFFFFF !important;
+    border: 1px solid #D5E5F2 !important;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(123, 175, 212, 0.08);
+}
+
+/* Section headings */
+.module caption,
+.module h2,
+#content-related h2 {
+    background: #7BAFD4 !important;
+    color: #FFFFFF !important;
+    padding: 12px;
+}
+
+/* Table backgrounds */
+.module table,
+#result_list {
+    background: #FFFFFF !important;
+    color: #34495E !important;
+    border-collapse: collapse;
+}
+
+.module table th,
+#result_list th {
+    background: #EBF5FB !important;
+    color: #34495E !important;
+}
+
+.module table td,
+#result_list td {
+    background: #FFFFFF !important;
+    color: #34495E !important;
+    border-bottom: 1px solid #E5EFF7;
+}
+
+.module table tr:nth-child(even) td,
+#result_list tr:nth-child(even) td {
+    background: #F4F8FC !important;
+}
+
+/* Links */
+a:link,
+a:visited {
+    color: #559BCB;
+}
+
+a:hover {
+    color: #8B70B5;
+}
+
+/* Buttons */
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button {
+    background: #89CFF0 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 20px !important;
+    padding: 8px 16px;
+    font-weight: bold;
+}
+
+.button:hover,
+input[type="submit"]:hover,
+input[type="button"]:hover {
+    background: #6CAAD9 !important;
+}
+
+/* Form fields */
+input,
+select,
+textarea {
+    background: #FFFFFF !important;
+    color: #34495E !important;
+    border: 1px solid #D5E5F2 !important;
+    border-radius: 7px !important;
+    padding: 8px;
+}
+
+/* Breadcrumbs */
+div.breadcrumbs {
+    background: #EAF5FC !important;
+    color: #34495E !important;
+}
+
+div.breadcrumbs a {
+    color: #559BCB !important;
+}
+
+/* Footer */
+#footer {
+    background: #EAF5FC !important;
+    color: #34495E !important;
+    padding: 15px;
+}
+
+
+/* =====================================
+   PAWFECT HOME ADMIN HEADER POLISH
+===================================== */
+
+#header {
+    min-height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 30px !important;
+    background: #89CFF0 !important;
+    box-sizing: border-box;
+}
+
+#site-name {
+    margin: 0;
+}
+
+#site-name a {
+    font-size: 25px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.3px;
+    color: #FFFFFF !important;
+}
+
+#user-tools {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    line-height: 2;
+}
+
+#user-tools a {
+    color: #FFFFFF !important;
+    text-decoration: none;
+    margin-left: 5px;
+}
+
+#user-tools a:hover {
+    color: #34495E !important;
+    text-decoration: underline;
+}
+
+/* Main dashboard heading */
+#content h1 {
+    font-size: 25px;
+    font-weight: 800;
+    margin-bottom: 25px;
+}
+
+/* Hide the default theme toggle */
+.theme-toggle {
+    display: none !important;
+}
+
+
+/* =====================================
+   ADMIN ADD / EDIT FORM STYLING
+===================================== */
+
+.form-row {
+    padding: 18px 20px !important;
+    border-bottom: 1px solid #E5EFF7 !important;
+}
+
+.form-row label {
+    color: #526477 !important;
+    font-weight: 700 !important;
+}
+
+.form-row input,
+.form-row select,
+.form-row textarea,
+.related-widget-wrapper select {
+    background: #FFFFFF !important;
+    border: 1px solid #D5E5F2 !important;
+    border-radius: 10px !important;
+    padding: 10px 12px !important;
+    color: #34495E !important;
+    max-width: 500px;
+}
+
+.form-row input:focus,
+.form-row select:focus,
+.form-row textarea:focus {
+    outline: none !important;
+    border-color: #89CFF0 !important;
+    box-shadow: 0 0 0 3px rgba(137, 207, 240, 0.2) !important;
+}
+
+/* Help text */
+.help,
+.helptext {
+    color: #526477 !important;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+/* Save buttons area */
+.submit-row {
+    background: #EBF5FB !important;
+    border: 1px solid #D5E5F2 !important;
+    border-radius: 12px !important;
+    padding: 18px !important;
+    margin-top: 20px !important;
+}
+
+/* Delete link */
+.deletelink {
+    background: #FFD1DC !important;
+    color: #c83163 !important;
+    border-radius: 20px !important;
+    padding: 8px 16px !important;
+}
+
+/* =====================================
+   ADMIN TABLES, SEARCH AND FILTERS
+===================================== */
+
+/* Table container */
+#changelist {
+    background: #FFFFFF !important;
+    border: 1px solid #D5E5F2 !important;
+    border-radius: 14px !important;
+    padding: 15px !important;
+}
+
+/* Table headings */
+#changelist table thead th {
+    background: #E6F3FC !important;
+    color: #34495E !important;
+    padding: 13px !important;
+    font-weight: 700 !important;
+}
+
+/* Table cells */
+#changelist table tbody td,
+#changelist table tbody th {
+    padding: 12px !important;
+    color: #526477 !important;
+    border-bottom: 1px solid #E5EFF7 !important;
+}
+
+/* Alternating rows */
+#changelist table tbody tr:nth-child(even) td {
+    background: #F4F8FC !important;
+}
+
+#changelist table tbody tr:nth-child(odd) td {
+    background: #FFFFFF !important;
+}
+
+/* Row hover */
+#changelist table tbody tr:hover td {
+    background: #EBF5FB !important;
+}
+
+/* Search area */
+#changelist-search {
+    background: #FFFFFF !important;
+    padding: 15px !important;
+    border-radius: 12px !important;
+    border: 1px solid #D5E5F2 !important;
+    margin-bottom: 15px !important;
+}
+
+#changelist-search input[type="text"] {
+    border: 1px solid #D5E5F2 !important;
+    border-radius: 20px !important;
+    padding: 10px 15px !important;
+}
+
+/* Filter sidebar */
+#changelist-filter {
+    background: #FFFFFF !important;
+    border: 1px solid #D5E5F2 !important;
+    border-radius: 12px !important;
+    padding: 15px !important;
+}
+
+#changelist-filter h2 {
+    background: #7BAFD4 !important;
+    color: #FFFFFF !important;
+    border-radius: 8px !important;
+    padding: 12px !important;
+}
+
+#changelist-filter h3 {
+    color: #526477 !important;
+    font-weight: 700 !important;
+}
+
+/* Pagination */
+.paginator {
+    background: #EBF5FB !important;
+    color: #34495E !important;
+    padding: 14px !important;
+    border-radius: 10px !important;
+    margin-top: 15px !important;
+}
+
+.paginator a {
+    color: #559BCB !important;
+    font-weight: bold;
+}
+
+/* Results count */
+#changelist .paginator,
+#changelist-form .results {
+    color: #526477 !important;
+}
+
+
+/* =====================================
+   ADMIN MESSAGES AND CONFIRMATIONS
+===================================== */
+
+/* General messages */
+.messagelist {
+    padding: 0 !important;
+    margin: 15px 0 !important;
+}
+
+.messagelist li {
+    padding: 14px 18px !important;
+    border-radius: 12px !important;
+    margin-bottom: 10px !important;
+    border: 1px solid #D5E5F2 !important;
+    font-weight: 600 !important;
+}
+
+/* Success */
+.messagelist .success {
+    background: #E5F6EF !important;
+    color: #367A5B !important;
+}
+
+/* Error */
+.messagelist .error {
+    background: #FFF0F3 !important;
+    color: #B94E6B !important;
+}
+
+/* Warning */
+.messagelist .warning {
+    background: #FFF6E5 !important;
+    color: #98712D !important;
+}
+
+/* Info */
+.messagelist .info {
+    background: #EBF5FB !important;
+    color: #477DA5 !important;
+}
+
+/* Delete confirmation page */
+.delete-confirmation,
+#content .delete-confirmation {
+    background: #FFFFFF !important;
+    border: 1px solid #FFD1DC !important;
+    border-radius: 14px !important;
+    padding: 25px !important;
+}
+
+/* Delete warning text */
+.delete-confirmation h1 {
+    color: #B94E6B !important;
+}
+
+.delete-confirmation ul {
+    background: #FFF6F8 !important;
+    border-radius: 10px !important;
+    padding: 20px 40px !important;
+}
+
+/* Confirmation buttons */
+.submit-row input[type="submit"] {
+    border-radius: 20px !important;
+    padding: 10px 20px !important;
+}
+
+/* Cancel links */
+.cancel-link {
+    color: #559BCB !important;
+    font-weight: bold;
+}
+
+
+/* =====================================
+   PAWFECT HOME - FINAL ADMIN POLISH
+===================================== */
+
+/* Typography */
+body {
+    font-family: 'Nunito', sans-serif !important;
+    line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: 'Quicksand', sans-serif !important;
+}
+
+/* Main content spacing */
+#content {
+    padding: 30px !important;
+}
+
+#content-main {
+    width: 100%;
+}
+
+/* Dashboard model links */
+.module table th a,
+.module table td a {
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.module table td a:hover {
+    text-decoration: underline;
+}
+
+/* Dashboard sections */
+.module {
+    margin-bottom: 22px !important;
+}
+
+/* General rounded styling */
+.module,
+#changelist,
+.inline-group,
+#content-related,
+.submit-row {
+    border-radius: 14px !important;
+}
+
+/* Better focus visibility */
+a:focus,
+button:focus,
+input:focus,
+select:focus,
+textarea:focus {
+    outline-color: #89CFF0 !important;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 767px) {
+    #header {
+        padding: 12px 15px !important;
+        flex-wrap: wrap;
+    }
+
+    #site-name a {
+        font-size: 20px !important;
+    }
+
+    #content {
+        padding: 15px !important;
+    }
+
+    #changelist {
+        overflow-x: auto !important;
+    }
+
+    #changelist table {
+        min-width: 650px;
+    }
+
+    .submit-row {
+        padding: 12px !important;
+    }
+}

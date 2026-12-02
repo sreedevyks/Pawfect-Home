@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Follow-up #{{ follow_up.followup_id }} for {{ follow_up.pet.name }} | Pawfect Home Admin{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <a href="{% url 'admin_follow_up_list' %}" class="back-link">&larr; Back to Follow-up Management</a>
+        <div class="paw-badge badge-blue">Post-Adoption Review 🩺</div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 class="page-title">Follow-up for {{ follow_up.pet.name }}</h1>
+                <p class="page-subtitle">
+                    Post-adoption welfare check with adopter {{ follow_up.application.adopter.get_full_name|default:follow_up.application.adopter.username }}.
+                </p>
+            </div>
+            <!-- Quick Actions -->
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                {% if follow_up.status != 'Completed' %}
+                    <form method="POST" style="display: inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="mark_completed">
+                        <button type="submit" class="paw-btn paw-btn-primary" onclick="return confirm('Mark this follow-up as Completed?');">
+                            ✓ Mark as Completed
+                        </button>
+                    </form>
+                {% endif %}
+                {% if follow_up.status != 'Cancelled' %}
+                    <form method="POST" style="display: inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="mark_cancelled">
+                        <button type="submit" class="paw-btn paw-btn-secondary" onclick="return confirm('Cancel this scheduled follow-up?');">
+                            ✕ Cancel Follow-up
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container" style="max-width: 860px;">
+        <div class="paw-card" style="padding: 2.5rem; border-top: 5px solid {% if follow_up.is_overdue %}#c62828{% else %}var(--accent-blue){% endif %};">
+            
+            <!-- Pet & Adopter Summary Banner -->
+            <div style="display: flex; align-items: center; justify-content: space-between; background: var(--pastel-blue-light); border-radius: 8px; padding: 1.25rem; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: #eee; flex-shrink: 0;">
+                        {% with follow_up.pet.photos.first as fphoto %}
+                            {% if fphoto and fphoto.image %}
+                                <img src="{{ fphoto.image.url }}" alt="{{ follow_up.pet.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% else %}
+                                <span style="font-size: 2rem; display: flex; align-items: center; justify-content: center; height: 100%;">🐾</span>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                    <div>
+                        <h3 style="margin: 0; color: var(--navy-primary); font-size: 1.2rem;">{{ follow_up.pet.name }}</h3>
+                        <p style="margin: 0.2rem 0 0 0; font-size: 0.85rem; color: #555;">
+                            {{ follow_up.pet.species }} &bull; {{ follow_up.pet.breed }} &bull; Age: {{ follow_up.pet.age }} yrs
+                        </p>
+                    </div>
+                </div>
+
+                <div style="text-align: right;">
+                    <strong style="color: var(--navy-primary); font-size: 0.95rem; display: block;">
+                        Adopter: {{ follow_up.application.adopter.get_full_name|default:follow_up.application.adopter.username }}
+                    </strong>
+                    <span style="font-size: 0.85rem; color: #666;">
+                        Application #{{ follow_up.application.application_id }} &bull; <a href="{% url 'admin_adoption_detail' follow_up.application.application_id %}" style="color: var(--accent-blue);">View Dossier</a>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Overdue Alert -->
+            {% if follow_up.is_overdue %}
+                <div style="background: #ffebee; border: 1px solid #ffcdd2; color: #c62828; padding: 0.75rem 1rem; border-radius: 6px; font-weight: bold; margin-bottom: 1.5rem;">
+                    ⚠️ OVERDUE: This follow-up was scheduled for {{ follow_up.followup_date|date:"F d, Y" }} and has not yet been completed.
+                </div>
+            {% endif %}
+
+            <!-- Form: Reschedule / Record Findings / Update Outcome -->
+            <form method="POST">
+                {% csrf_token %}
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.followup_date.id_for_label }}">{{ form.followup_date.label }}</label>
+                        {{ form.followup_date }}
+                        {% if form.followup_date.errors %}
+                            <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.followup_date.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+                        {{ form.status }}
+                        {% if form.status.errors %}
+                            <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.status.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label" for="{{ form.health_status.id_for_label }}">{{ form.health_status.label }}</label>
+                    {{ form.health_status }}
+                    {% if form.health_status.errors %}
+                        <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.health_status.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+                    {{ form.notes }}
+                    {% if form.notes.errors %}
+                        <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.notes.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group mb-4">
+                    <label class="form-label" for="{{ form.outcome.id_for_label }}">{{ form.outcome.label }}</label>
+                    {{ form.outcome }}
+                    <small class="text-muted" style="display: block; margin-top: 0.25rem;">
+                        Document final veterinarian observations, behavioral progress, and next recommended dates.
+                    </small>
+                    {% if form.outcome.errors %}
+                        <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.outcome.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <a href="{% url 'admin_follow_up_list' %}" class="paw-btn paw-btn-secondary">Back to List</a>
+                    <button type="submit" class="paw-btn paw-btn-primary">
+                        💾 Save Follow-up Updates
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

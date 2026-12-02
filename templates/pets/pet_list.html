@@ -1,0 +1,458 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Browse Rescued Pets - Pawfect Home{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <div class="pets-header-flex">
+            <div>
+                <span class="paw-badge badge-blue">Loving Companions</span>
+                <h1 class="page-title">Meet Our Rescued Friends 🐾</h1>
+                <p class="page-subtitle">
+                    Every animal here has a unique story of healing, resilience, and unconditional love. Find your new family member today!
+                </p>
+            </div>
+            {% if is_admin_user %}
+            <div class="admin-action-btn-wrapper">
+                <a href="{% url 'pet_create' %}" class="paw-btn paw-btn-primary">
+                    <span>➕</span> Add New Pet Record
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Filter & Live Search Bar -->
+        <div class="paw-card filter-card">
+            <form method="GET" action="{% url 'pet_list' %}" class="filter-form" id="petFilterForm">
+                <div class="filter-group" style="flex: 1.5; min-width: 230px;">
+                    {% if is_guest_view %}
+                    <label for="livePetSearch" class="filter-label">Live Search (Pet Name)</label>
+                    <input type="search"
+                           name="q"
+                           id="livePetSearch"
+                           value="{{ search_query|default:'' }}"
+                           class="paw-input filter-select"
+                           placeholder="Search pets by name..."
+                           autocomplete="off"
+                           aria-label="Search pets by name">
+                    {% else %}
+                    <label for="livePetSearch" class="filter-label">Live Search (Name, Species, or Breed)</label>
+                    <input type="search"
+                           name="q"
+                           id="livePetSearch"
+                           value="{{ search_query|default:'' }}"
+                           class="paw-input filter-select"
+                           placeholder="Type to search pets instantly..."
+                           autocomplete="off"
+                           aria-label="Search pets by name, species, or breed">
+                    {% endif %}
+                </div>
+
+                {% if not is_guest_view %}
+                <div class="filter-group">
+                    <label for="species" class="filter-label">Species</label>
+                    <select name="species" id="species" class="paw-select filter-select">
+                        <option value="">All Species</option>
+                        {% for sp in distinct_species %}
+                            {% if sp %}
+                                <option value="{{ sp }}" {% if species_filter == sp %}selected{% endif %}>{{ sp }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="status" class="filter-label">Status</label>
+                    <select name="status" id="status" class="paw-select filter-select">
+                        <option value="">All Statuses</option>
+                        {% for code, label in status_choices %}
+                            <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <div class="filter-actions">
+                    <button type="submit" class="paw-btn paw-btn-primary filter-btn">
+                        <span>🔍</span> {% if is_guest_view %}Search{% else %}Filter{% endif %}
+                    </button>
+                    {% if not is_guest_view and species_filter or not is_guest_view and status_filter %}
+                        <a href="{% url 'pet_list' %}?clear_preferences=1" class="paw-btn paw-btn-secondary filter-btn" title="Clear current and remembered filter preferences">Clear Filters</a>
+                    {% elif is_guest_view and search_query %}
+                        <a href="{% url 'pet_list' %}" class="paw-btn paw-btn-secondary filter-btn">Clear</a>
+                    {% endif %}
+                </div>
+            </form>
+            {% if not is_guest_view and has_saved_preferences %}
+                <div style="margin-top: 0.5rem; font-size: 0.82rem; color: var(--text-secondary); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+                    <span>🍪 Remembering your browsing preferences for species &amp; status</span>
+                    <a href="{% url 'pet_list' %}?clear_preferences=1" style="color: var(--accent-blue); text-decoration: underline;">Reset Saved Preferences</a>
+                </div>
+            {% endif %}
+            {% if is_guest_view %}
+                <div style="margin-top: 0.65rem; padding: 0.65rem 0.9rem; border-radius: 10px; background: #F0F6FC; border: 1px solid #C5DAEC; font-size: 0.88rem; color: var(--navy-primary); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+                    <span>🔒 Viewing basic pet listings. Please log in or sign up to view full pet details, health history, and adoption options.</span>
+                    <span style="display: flex; gap: 0.5rem;">
+                        <a href="{% url 'login' %}?next={% url 'pet_list' %}" class="paw-btn paw-btn-secondary" style="padding: 0.25rem 0.7rem; font-size: 0.82rem;">Log In</a>
+                        <a href="{% url 'signup' %}" class="paw-btn paw-btn-primary" style="padding: 0.25rem 0.7rem; font-size: 0.82rem;">Sign Up</a>
+                    </span>
+                </div>
+            {% endif %}
+            <div id="liveSearchStatus" aria-live="polite" style="margin-top: 0.65rem; font-size: 0.86rem; color: var(--text-secondary); min-height: 1.2em;"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Recently Viewed Pets Section (Django Sessions - Authenticated Users Only) -->
+{% if not is_guest_view and recently_viewed_pets %}
+<section class="section-padding" style="padding-bottom: 0;">
+    <div class="paw-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem;">
+            <h2 style="font-size: 1.25rem; color: var(--navy-primary); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                <span>🕒</span> Recently Viewed Animals ({{ recently_viewed_pets|length }})
+            </h2>
+            <a href="{% url 'clear_recently_viewed' %}" class="paw-btn paw-btn-secondary" style="padding: 0.25rem 0.65rem; font-size: 0.8rem;">
+                Clear History
+            </a>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+            {% for rpet in recently_viewed_pets %}
+            <div class="paw-card" style="padding: 0.75rem; text-align: center; border-top: 3px solid var(--accent-blue);">
+                <div style="height: 120px; border-radius: 8px; overflow: hidden; background: #eee; margin-bottom: 0.5rem;">
+                    {% with rpet.photos.first as rphoto %}
+                        {% if rphoto and rphoto.image %}
+                            <img src="{{ rphoto.image.url }}" alt="{{ rpet.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                            <span style="font-size: 2.5rem; display: flex; align-items: center; justify-content: center; height: 100%;">🐾</span>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+                <h4 style="margin: 0 0 0.2rem 0; font-size: 1rem; color: var(--navy-primary);">
+                    <a href="{% url 'pet_detail' rpet.pet_id %}" style="text-decoration: none; color: inherit;">{{ rpet.name }}</a>
+                </h4>
+                <div style="font-size: 0.8rem; color: #666; margin-bottom: 0.5rem;">{{ rpet.species }} &bull; {{ rpet.status }}</div>
+                <a href="{% url 'pet_detail' rpet.pet_id %}" class="paw-btn paw-btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.78rem; width: 100%; display: block;">
+                    View Profile &rarr;
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Pets Grid Section -->
+<section class="pets-grid-section">
+    <div class="paw-container" id="petsGridContainer">
+        {% if pets %}
+            <div class="pets-grid">
+                {% for pet in pets %}
+                    {% if is_guest_view %}
+                    <a href="{% url 'pet_detail' pet.pet_id %}" class="paw-card pet-card" style="text-decoration: none; color: inherit; display: flex; flex-direction: column;">
+                        <!-- Minimal Guest Pet Card: Thumbnail/Photo & Name Only -->
+                        <div class="pet-card-image-wrapper">
+                            {% if pet.image_url %}
+                                <img src="{{ pet.image_url }}" alt="{{ pet.name }}" class="pet-card-image">
+                            {% else %}
+                                <div class="pet-card-placeholder">
+                                    <span class="placeholder-emoji">🐾</span>
+                                    <span class="placeholder-text">Awaiting Photo</span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="pet-card-body" style="align-items: center; text-align: center; justify-content: space-between; gap: 0.75rem;">
+                            <h3 class="pet-name" style="margin: 0;">{{ pet.name }}</h3>
+                            <span class="paw-btn paw-btn-secondary btn-sm" style="width: 100%; text-align: center;">
+                                Log in to View Details &rarr;
+                            </span>
+                        </div>
+                    </a>
+                    {% else %}
+                    <div class="paw-card pet-card">
+                        <!-- Pet Image Area -->
+                        <div class="pet-card-image-wrapper">
+                            {% with pet.photos.first as first_photo %}
+                                {% if first_photo and first_photo.image %}
+                                    <img src="{{ first_photo.image.url }}" alt="{{ pet.name }}" class="pet-card-image">
+                                {% else %}
+                                    <div class="pet-card-placeholder">
+                                        <span class="placeholder-emoji">🐾</span>
+                                        <span class="placeholder-text">Awaiting Photo</span>
+                                    </div>
+                                {% endif %}
+                            {% endwith %}
+
+                            <!-- Status Badge -->
+                            <div class="pet-card-badge-pos">
+                                {% if pet.status == 'Available for adoption' %}
+                                    <span class="paw-badge badge-mint">{{ pet.status }}</span>
+                                {% elif pet.status == 'Under treatment' %}
+                                    <span class="paw-badge badge-pink">{{ pet.status }}</span>
+                                {% elif pet.status == 'In care' %}
+                                    <span class="paw-badge badge-blue">{{ pet.status }}</span>
+                                {% elif pet.status == 'Adopted' %}
+                                    <span class="paw-badge badge-lavender">{{ pet.status }}</span>
+                                {% else %}
+                                    <span class="paw-badge badge-cream">{{ pet.status }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Pet Info -->
+                        <div class="pet-card-body">
+                            <div class="pet-card-header">
+                                <h3 class="pet-name">{{ pet.name }}</h3>
+                                <span class="pet-gender-icon">
+                                    {% if pet.gender == 'Male' %}♂️
+                                    {% elif pet.gender == 'Female' %}♀️
+                                    {% else %}🐾{% endif %}
+                                </span>
+                            </div>
+
+                            <p class="pet-meta">
+                                <strong>{{ pet.species }}</strong> &bull; {{ pet.breed|default:"Mixed Breed" }} &bull; {{ pet.age }} yrs
+                            </p>
+
+                            <p class="pet-snippet">
+                                {{ pet.description|default:"A gentle and loving shelter companion looking for care and affection."|truncatewords:16 }}
+                            </p>
+
+                            <div class="pet-card-footer">
+                                <div class="pet-fee-tag">
+                                    <span class="fee-label">Care Fee</span>
+                                    <span class="fee-amount">₹{{ pet.adoption_fee }}</span>
+                                </div>
+                                <a href="{% url 'pet_detail' pet.pet_id %}" class="paw-btn paw-btn-secondary btn-sm">
+                                    View Story &rarr;
+                                </a>
+                            </div>
+
+                            {% if is_admin_user %}
+                            <div class="pet-admin-quick-bar">
+                                <a href="{% url 'pet_edit' pet.pet_id %}" class="quick-admin-link">✏️ Edit</a>
+                                <span class="admin-divider">|</span>
+                                <a href="{% url 'pet_delete' pet.pet_id %}" class="quick-admin-link quick-delete">🗑️ Delete</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="paw-card empty-state-card text-center">
+                <div class="empty-icon">🐾</div>
+                <h3>No companions found matching your criteria</h3>
+                <p>Try clearing your filters or check back soon as our intake team welcomes new animals.</p>
+                <div class="empty-actions">
+                    <a href="{% url 'pet_list' %}" class="paw-btn paw-btn-secondary">View All Pets</a>
+                    {% if is_admin_user %}
+                    <a href="{% url 'pet_create' %}" class="paw-btn paw-btn-primary">Add New Pet</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('livePetSearch');
+    const speciesSelect = document.getElementById('species');
+    const statusSelect = document.getElementById('status');
+    const gridContainer = document.getElementById('petsGridContainer');
+    const statusBanner = document.getElementById('liveSearchStatus');
+    const endpoint = "{% url 'pet_live_search_api' %}";
+    const isAuthenticated = {% if user.is_authenticated %}true{% else %}false{% endif %};
+    const isAdmin = {% if is_admin_user %}true{% else %}false{% endif %};
+    const petCreateUrl = "{% url 'pet_create' %}";
+    const petListUrl = "{% url 'pet_list' %}";
+
+    if (!searchInput || !gridContainer) return;
+
+    let debounceTimer = null;
+    let activeController = null;
+
+    function escapeHtml(text) {
+        if (text === null || text === undefined) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function getStatusBadgeClass(status) {
+        if (status === 'Available for adoption') return 'badge-mint';
+        if (status === 'Under treatment') return 'badge-pink';
+        if (status === 'In care') return 'badge-blue';
+        if (status === 'Adopted') return 'badge-lavender';
+        return 'badge-cream';
+    }
+
+    function getGenderIcon(gender) {
+        if (gender === 'Male') return '♂️';
+        if (gender === 'Female') return '♀️';
+        return '🐾';
+    }
+
+    function renderPetCards(pets, query, restricted) {
+        if (!pets || pets.length === 0) {
+            const addBtn = isAdmin
+                ? `<a href="${petCreateUrl}" class="paw-btn paw-btn-primary">Add New Pet</a>`
+                : '';
+            const resetHref = isAuthenticated ? `${petListUrl}?clear_preferences=1` : petListUrl;
+            gridContainer.innerHTML = `
+                <div class="paw-card empty-state-card text-center">
+                    <div class="empty-icon">🐾</div>
+                    <h3>No companions found matching "${escapeHtml(query || 'your criteria')}"</h3>
+                    <p>Try a different search or clear your search filters.</p>
+                    <div class="empty-actions">
+                        <button type="button" id="clearLiveSearchBtn" class="paw-btn paw-btn-secondary">Clear Search</button>
+                        <a href="${resetHref}" class="paw-btn paw-btn-secondary">View All Pets</a>
+                        ${addBtn}
+                    </div>
+                </div>
+            `;
+            const clearBtn = document.getElementById('clearLiveSearchBtn');
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function () {
+                    searchInput.value = '';
+                    performLiveSearch();
+                    searchInput.focus();
+                });
+            }
+            return;
+        }
+
+        const isGuestRender = restricted || !isAuthenticated;
+        const cardsHtml = pets.map(function (pet) {
+            const imageHtml = pet.image_url
+                ? `<img src="${escapeHtml(pet.image_url)}" alt="${escapeHtml(pet.name)}" class="pet-card-image">`
+                : `<div class="pet-card-placeholder">
+                        <span class="placeholder-emoji">🐾</span>
+                        <span class="placeholder-text">Awaiting Photo</span>
+                   </div>`;
+
+            if (isGuestRender) {
+                return `
+                    <a href="${escapeHtml(pet.detail_url)}" class="paw-card pet-card" style="text-decoration: none; color: inherit; display: flex; flex-direction: column;">
+                        <div class="pet-card-image-wrapper">
+                            ${imageHtml}
+                        </div>
+                        <div class="pet-card-body" style="align-items: center; text-align: center; justify-content: space-between; gap: 0.75rem;">
+                            <h3 class="pet-name" style="margin: 0;">${escapeHtml(pet.name)}</h3>
+                            <span class="paw-btn paw-btn-secondary btn-sm" style="width: 100%; text-align: center;">
+                                Log in to View Details &rarr;
+                            </span>
+                        </div>
+                    </a>
+                `;
+            }
+
+            const adminBar = (pet.edit_url && pet.delete_url)
+                ? `<div class="pet-admin-quick-bar">
+                        <a href="${escapeHtml(pet.edit_url)}" class="quick-admin-link">✏️ Edit</a>
+                        <span class="admin-divider">|</span>
+                        <a href="${escapeHtml(pet.delete_url)}" class="quick-admin-link quick-delete">🗑️ Delete</a>
+                   </div>`
+                : '';
+
+            return `
+                <div class="paw-card pet-card">
+                    <div class="pet-card-image-wrapper">
+                        ${imageHtml}
+                        <div class="pet-card-badge-pos">
+                            <span class="paw-badge ${getStatusBadgeClass(pet.status)}">${escapeHtml(pet.status)}</span>
+                        </div>
+                    </div>
+                    <div class="pet-card-body">
+                        <div class="pet-card-header">
+                            <h3 class="pet-name">${escapeHtml(pet.name)}</h3>
+                            <span class="pet-gender-icon">${getGenderIcon(pet.gender)}</span>
+                        </div>
+                        <p class="pet-meta">
+                            <strong>${escapeHtml(pet.species)}</strong> &bull; ${escapeHtml(pet.breed)} &bull; ${escapeHtml(pet.age)} yrs
+                        </p>
+                        <p class="pet-snippet">${escapeHtml(pet.description)}</p>
+                        <div class="pet-card-footer">
+                            <div class="pet-fee-tag">
+                                <span class="fee-label">Care Fee</span>
+                                <span class="fee-amount">₹${escapeHtml(pet.adoption_fee)}</span>
+                            </div>
+                            <a href="${escapeHtml(pet.detail_url)}" class="paw-btn paw-btn-secondary btn-sm">
+                                View Story &rarr;
+                            </a>
+                        </div>
+                        ${adminBar}
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        gridContainer.innerHTML = `<div class="pets-grid">${cardsHtml}</div>`;
+    }
+
+    function performLiveSearch() {
+        const q = searchInput.value.trim();
+        const species = speciesSelect ? speciesSelect.value.trim() : '';
+        const status = statusSelect ? statusSelect.value.trim() : '';
+
+        if (activeController) {
+            activeController.abort();
+        }
+        activeController = new AbortController();
+
+        const params = new URLSearchParams();
+        if (q) params.set('q', q);
+        if (species) params.set('species', species);
+        if (status) params.set('status', status);
+
+        if (statusBanner) {
+            statusBanner.textContent = 'Searching companions...';
+            statusBanner.style.color = 'var(--text-secondary)';
+        }
+
+        fetch(`${endpoint}?${params.toString()}`, {
+            method: 'GET',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal: activeController.signal
+        })
+        .then(function (response) {
+            if (!response.ok) {
+                throw new Error('Search request failed with status ' + response.status);
+            }
+            return response.json();
+        })
+        .then(function (data) {
+            renderPetCards(data.pets, data.query, data.restricted);
+            if (statusBanner) {
+                if (q || species || status) {
+                    statusBanner.textContent = `Showing ${data.count} matching companion${data.count === 1 ? '' : 's'}.`;
+                } else {
+                    statusBanner.textContent = `Showing all ${data.count} companion${data.count === 1 ? '' : 's'}.`;
+                }
+            }
+        })
+        .catch(function (err) {
+            if (err.name === 'AbortError') return;
+            if (statusBanner) {
+                statusBanner.textContent = 'Unable to load live search results right now. Please try again or use the Search button.';
+                statusBanner.style.color = '#C62828';
+            }
+        });
+    }
+
+    searchInput.addEventListener('input', function () {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(performLiveSearch, 250);
+    });
+});
+</script>
+{% endblock %}

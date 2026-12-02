@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sponsorship Receipt #{{ sponsorship.sponsorship_reference }} | Pawfect Home{% endblock %}
+
+{% block extra_css %}
+<style>
+@media print {
+    body { background: #fff !important; }
+    .paw-navbar, .paw-footer, .no-print, .back-link { display: none !important; }
+    .receipt-container { box-shadow: none !important; border: 1px solid #ccc !important; width: 100% !important; margin: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="pets-header-section no-print">
+    <div class="paw-container">
+        {% if is_admin %}
+        <a href="{% url 'admin_sponsorship_list' %}" class="back-link">&larr; Back to Sponsorships Management</a>
+        {% else %}
+        <a href="{% url 'my_contributions' %}" class="back-link">&larr; Back to My Contributions</a>
+        {% endif %}
+        <div class="paw-badge badge-blue">Official Sponsorship Certificate & Receipt 📄</div>
+        <h1 class="page-title">Sponsorship: {{ sponsorship.sponsorship_reference }}</h1>
+        <p class="page-subtitle">
+            Animal Guardian Certificate for {{ sponsorship.pet.name|default:"General Shelter Care" }}.
+        </p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container" style="max-width: 720px;">
+        <div class="paw-card receipt-container" style="padding: 2.5rem; background: #ffffff; border: 2px solid var(--border-color); border-radius: 12px;">
+            
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--border-color); padding-bottom: 1.5rem; margin-bottom: 1.5rem;">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                        <span style="font-size: 1.8rem;">🐾</span>
+                        <span style="font-size: 1.5rem; font-weight: bold; color: var(--navy-primary);">
+                            Pawfect<span style="color: var(--accent-blue);">Home</span>
+                        </span>
+                    </div>
+                    <p style="margin: 0; font-size: 0.85rem; color: #666;">
+                        Animal Guardian Sponsorship Certificate & Contribution Acknowledgement
+                    </p>
+                </div>
+
+                <div style="text-align: right;">
+                    {% if sponsorship.payment_status == 'Received' %}
+                        <div style="border: 2px solid #2e7d32; color: #2e7d32; padding: 0.35rem 0.85rem; border-radius: 6px; font-weight: bold; font-size: 0.95rem; text-transform: uppercase;">
+                            Confirmed Sponsor ✓
+                        </div>
+                    {% elif sponsorship.payment_status == 'Pending' %}
+                        <div style="border: 2px dashed #f57f17; color: #f57f17; padding: 0.35rem 0.85rem; border-radius: 6px; font-weight: bold; font-size: 0.95rem; text-transform: uppercase;">
+                            Verification Pending ⏳
+                        </div>
+                    {% else %}
+                        <div style="border: 2px solid #c62828; color: #c62828; padding: 0.35rem 0.85rem; border-radius: 6px; font-weight: bold; font-size: 0.95rem; text-transform: uppercase;">
+                            Payment Failed ✕
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if sponsorship.payment_status == 'Pending' %}
+                <div class="no-print" style="background: #fffde7; border: 1px solid #fff59d; border-radius: 6px; padding: 0.75rem 1rem; color: #b78103; font-size: 0.88rem; margin-bottom: 1.5rem;">
+                    <strong>ℹ️ Verification Pending:</strong> Your sponsorship payment is awaiting administrative verification. Once verified, this certificate will confirm active sponsorship.
+                </div>
+            {% endif %}
+
+            <!-- Pet Preview Banner -->
+            {% if sponsorship.pet %}
+            <div style="display: flex; align-items: center; gap: 1rem; background: #fafafa; border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
+                <div style="width: 70px; height: 70px; border-radius: 50%; overflow: hidden; background: #eee; flex-shrink: 0;">
+                    {% with sponsorship.pet.photos.first as first_photo %}
+                        {% if first_photo and first_photo.image %}
+                            <img src="{{ first_photo.image.url }}" alt="{{ sponsorship.pet.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                            <span style="display: flex; align-items: center; justify-content: center; height: 100%; font-size: 1.8rem;">🐾</span>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+                <div>
+                    <h3 style="margin: 0; color: var(--navy-primary); font-size: 1.2rem;">Sponsored Pet: {{ sponsorship.pet.name }}</h3>
+                    <p style="margin: 0.2rem 0 0 0; font-size: 0.88rem; color: #666;">
+                        {{ sponsorship.pet.species }} &bull; {{ sponsorship.pet.breed }} &bull; Status: {{ sponsorship.pet.status }}
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Receipt Grid -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; font-size: 0.95rem;">
+                <div>
+                    <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase;">SPONSORSHIP REFERENCE</strong>
+                    <span style="font-weight: bold; color: var(--navy-primary); font-size: 1.05rem;">{{ sponsorship.sponsorship_reference }}</span>
+                </div>
+                <div>
+                    <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase;">DATE REGISTERED</strong>
+                    <span>{{ sponsorship.sponsorship_date|date:"F d, Y" }}</span>
+                </div>
+                <div>
+                    <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase;">SPONSOR NAME</strong>
+                    <span>{{ sponsorship.display_sponsor }}</span>
+                </div>
+                <div>
+                    <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase;">FREQUENCY</strong>
+                    <span>{{ sponsorship.frequency }}</span>
+                </div>
+                <div>
+                    <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase;">PAYMENT METHOD</strong>
+                    <span>{{ sponsorship.payment_method }}</span>
+                </div>
+                <div>
+                    <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase;">TRANSACTION REFERENCE</strong>
+                    <span>{{ sponsorship.transaction_reference|default:"Not specified" }}</span>
+                </div>
+            </div>
+
+            <!-- Amount Card -->
+            <div style="background: var(--pastel-blue-light); border-radius: 8px; padding: 1.25rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <span style="font-weight: bold; font-size: 1.1rem; color: var(--navy-primary);">Sponsorship Amount:</span>
+                <span style="font-size: 1.8rem; font-weight: bold; color: #2e7d32;">
+                    ₹{{ sponsorship.amount }} <span style="font-size: 0.95rem; color: #555; font-weight: normal;">({{ sponsorship.frequency }})</span>
+                </span>
+            </div>
+
+            {% if sponsorship.message %}
+                <div style="background: #fafafa; border: 1px solid var(--border-color); border-radius: 6px; padding: 0.85rem; font-size: 0.9rem; color: #555; margin-bottom: 1.5rem;">
+                    <strong>Personal Dedication:</strong> <em>"{{ sponsorship.message }}"</em>
+                </div>
+            {% endif %}
+
+            <div style="font-size: 0.85rem; color: #777; text-align: center; border-top: 1px dashed var(--border-color); padding-top: 1.25rem;">
+                Pawfect Home Shelter &bull; Dedicated to protecting vulnerable animals and helping them thrive.
+            </div>
+
+            <div class="no-print" style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" onclick="window.print();" class="paw-btn paw-btn-secondary">
+                    🖨️ Print Certificate
+                </button>
+                {% if is_admin %}
+                <a href="{% url 'admin_sponsorship_list' %}" class="paw-btn paw-btn-primary">
+                    Manage Sponsorships
+                </a>
+                {% else %}
+                <a href="{% url 'my_contributions' %}" class="paw-btn paw-btn-primary">
+                    View My Contributions
+                </a>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Donation Receipt #{{ donation.donation_reference }} | Pawfect Home{% endblock %}
+
+{% block extra_css %}
+<style>
+@media print {
+    body { background: #fff !important; }
+    .paw-navbar, .paw-footer, .no-print, .back-link { display: none !important; }
+    .receipt-container { box-shadow: none !important; border: 1px solid #ccc !important; width: 100% !important; margin: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="pets-header-section no-print">
+    <div class="paw-container">
+        {% if is_admin %}
+        <a href="{% url 'admin_donation_list' %}" class="back-link">&larr; Back to Donations Management</a>
+        {% else %}
+        <a href="{% url 'my_contributions' %}" class="back-link">&larr; Back to My Contributions</a>
+        {% endif %}
+        <div class="paw-badge badge-blue">Official Receipt & Acknowledgement 📄</div>
+        <h1 class="page-title">Donation Record: {{ donation.donation_reference }}</h1>
+        <p class="page-subtitle">
+            Thank you for supporting the animals of Pawfect Home shelter.
+        </p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container" style="max-width: 720px;">
+        <div class="paw-card receipt-container" style="padding: 2.5rem; background: #ffffff; border: 2px solid var(--border-color); border-radius: 12px; position: relative;">
+            
+            <!-- Watermark / Status Stamp -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--border-color); padding-bottom: 1.5rem; margin-bottom: 1.5rem;">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                        <span style="font-size: 1.8rem;">🐾</span>
+                        <span style="font-size: 1.5rem; font-weight: bold; color: var(--navy-primary);">
+                            Pawfect<span style="color: var(--accent-blue);">Home</span>
+                        </span>
+                    </div>
+                    <p style="margin: 0; font-size: 0.85rem; color: #666;">
+                        Animal Welfare & Shelter Care Society &bull; Official Contribution Receipt
+                    </p>
+                </div>
+
+                <div style="text-align: right;">
+                    {% if donation.payment_status == 'Received' %}
+                        <div style="border: 2px solid #2e7d32; color: #2e7d32; padding: 0.35rem 0.85rem; border-radius: 6px; font-weight: bold; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px;">
+                            Payment Received ✓
+                        </div>
+                    {% elif donation.payment_status == 'Pending' %}
+                        <div style="border: 2px dashed #f57f17; color: #f57f17; padding: 0.35rem 0.85rem; border-radius: 6px; font-weight: bold; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px;">
+                            Verification Pending ⏳
+                        </div>
+                    {% else %}
+                        <div style="border: 2px solid #c62828; color: #c62828; padding: 0.35rem 0.85rem; border-radius: 6px; font-weight: bold; font-size: 0.95rem; text-transform: uppercase;">
+                            Payment Failed ✕
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if donation.payment_status == 'Pending' %}
+                <div class="no-print" style="background: #fffde7; border: 1px solid #fff59d; border-radius: 6px; padding: 0.75rem 1rem; color: #b78103; font-size: 0.88rem; margin-bottom: 1.5rem;">
+                    <strong>ℹ️ Verification Pending:</strong> This contribution is currently awaiting administrative reconciliation. Once verified, this receipt will reflect as an officially received contribution.
+                </div>
+            {% endif %}
+
+            <!-- Receipt Grid -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; font-size: 0.95rem;">
+                <div>
+                    <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase;">RECEIPT / REF NUMBER</strong>
+                    <span style="font-weight: bold; color: var(--navy-primary); font-size: 1.05rem;">{{ donation.donation_reference }}</span>
+                </div>
+                <div>
+                    <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase;">DONATION DATE</strong>
+                    <span>{{ donation.donation_date|date:"F d, Y" }}</span>
+                </div>
+                <div>
+                    <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase;">DONOR NAME</strong>
+                    <span>{{ donation.display_donor }}</span>
+                </div>
+                <div>
+                    <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase;">PURPOSE / CAUSE</strong>
+                    <span>{{ donation.purpose|default:"General Shelter Care" }}</span>
+                </div>
+                <div>
+                    <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase;">PAYMENT METHOD</strong>
+                    <span>{{ donation.payment_method }}</span>
+                </div>
+                <div>
+                    <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase;">TRANSACTION REFERENCE</strong>
+                    <span>{{ donation.transaction_reference|default:"Not specified" }}</span>
+                </div>
+            </div>
+
+            <!-- Total Amount Card -->
+            <div style="background: var(--pastel-blue-light); border-radius: 8px; padding: 1.25rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <span style="font-weight: bold; font-size: 1.1rem; color: var(--navy-primary);">Total Contribution Amount:</span>
+                <span style="font-size: 1.8rem; font-weight: bold; color: #2e7d32;">₹{{ donation.amount }}</span>
+            </div>
+
+            {% if donation.message %}
+                <div style="background: #fafafa; border: 1px solid var(--border-color); border-radius: 6px; padding: 0.85rem; font-size: 0.9rem; color: #555; margin-bottom: 1.5rem;">
+                    <strong>Donor Message:</strong> <em>"{{ donation.message }}"</em>
+                </div>
+            {% endif %}
+
+            <div style="font-size: 0.85rem; color: #777; text-align: center; border-top: 1px dashed var(--border-color); padding-top: 1.25rem;">
+                Pawfect Home Shelter &bull; Dedicated to rescue, rehabilitation, and compassionate animal care.
+            </div>
+
+            <!-- Print Actions (Hidden on Print) -->
+            <div class="no-print" style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" onclick="window.print();" class="paw-btn paw-btn-secondary">
+                    🖨️ Print Receipt
+                </button>
+                {% if is_admin %}
+                <a href="{% url 'admin_donation_list' %}" class="paw-btn paw-btn-primary">
+                    Manage Donations
+                </a>
+                {% else %}
+                <a href="{% url 'my_contributions' %}" class="paw-btn paw-btn-primary">
+                    View All Contributions
+                </a>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

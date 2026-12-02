@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Confirm Delete - {{ pet.name }} | Pawfect Home{% endblock %}
+
+{% block content %}
+<div class="paw-container form-page-wrapper">
+    <div class="paw-card confirm-delete-card text-center">
+        <div class="delete-icon">⚠️</div>
+        <span class="paw-badge badge-pink">Confirm Action</span>
+        <h2 class="confirm-title">Delete Pet Record?</h2>
+        <p class="confirm-desc">
+            Are you sure you want to delete <strong>{{ pet.name }}</strong> ({{ pet.species }}) from the shelter database? 
+            This action cannot be undone. Associated photos will also be removed.
+        </p>
+
+        <form method="POST" class="delete-form">
+            {% csrf_token %}
+            <div class="confirm-actions">
+                <button type="submit" class="paw-btn paw-btn-primary delete-confirm-btn">
+                    Yes, Delete Record
+                </button>
+                <a href="{% url 'pet_detail' pet.pet_id %}" class="paw-btn paw-btn-secondary">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

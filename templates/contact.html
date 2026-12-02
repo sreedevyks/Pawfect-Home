@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact Us | Pawfect Home Animal Shelter{% endblock %}
+
+{% block content %}
+<div class="contact-page-wrapper">
+    <!-- Hero Header -->
+    <section class="contact-hero-section">
+        <!-- Subtle Paw Watermarks -->
+        <svg class="contact-paw-watermark contact-paw-1" viewBox="0 0 64 64" aria-hidden="true">
+            <path fill="currentColor" d="M32 34c-9 0-16 6.5-16 14.5 0 5.5 4.2 9.5 9.5 9.5 2.6 0 4.5-.8 6.5-.8s3.9.8 6.5.8c5.3 0 9.5-4 9.5-9.5C48 40.5 41 34 32 34zm-17.5-7c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7zm11.2-6c3.2 0 5.8-3.4 5.8-7.5S28.9 6 25.7 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm12.6 0c3.2 0 5.8-3.4 5.8-7.5S41.5 6 38.3 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm11.2 6c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7z"/>
+        </svg>
+        <svg class="contact-paw-watermark contact-paw-2" viewBox="0 0 64 64" aria-hidden="true">
+            <path fill="currentColor" d="M32 34c-9 0-16 6.5-16 14.5 0 5.5 4.2 9.5 9.5 9.5 2.6 0 4.5-.8 6.5-.8s3.9.8 6.5.8c5.3 0 9.5-4 9.5-9.5C48 40.5 41 34 32 34zm-17.5-7c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7zm11.2-6c3.2 0 5.8-3.4 5.8-7.5S28.9 6 25.7 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm12.6 0c3.2 0 5.8-3.4 5.8-7.5S41.5 6 38.3 6s-5.8 3.4-5.8 7.5 2.6 7.5 5.8 7.5zm11.2 6c3.2 0 5.8-3.1 5.8-7s-2.6-7-5.8-7-5.8 3.1-5.8 7 2.6 7 5.8 7z"/>
+        </svg>
+
+        <div class="paw-container">
+            <div class="contact-hero-content text-center">
+                <span class="paw-badge badge-blue">
+                    <span class="badge-paw-icon">🐾</span> Get in Touch
+                </span>
+                <h1 class="contact-hero-title">Contact Pawfect Home</h1>
+                <p class="contact-hero-subtitle">
+                    Reach out to our animal welfare and shelter management facility in Bengaluru. We are dedicated to the rescue, care, and rehabilitation of companion animals.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content: Elegant Contact Cards -->
+    <div class="paw-container contact-cards-container">
+        <div class="contact-cards-grid">
+            
+            <!-- 1. Phone Card -->
+            <div class="contact-card">
+                <div class="contact-card-icon-wrapper icon-phone">
+                    <span class="contact-card-icon" aria-hidden="true">📞</span>
+                </div>
+                <div class="contact-card-content">
+                    <span class="contact-card-tag">Phone Number</span>
+                    <h2 class="contact-card-value">
+                        <a href="tel:{{ shelter_info.phone }}" class="contact-action-link" title="Call Pawfect Home">{{ shelter_info.phone }}</a>
+                    </h2>
+                    <p class="contact-card-desc">
+                        Shelter helpline, front desk assistance, and rescue coordination.
+                    </p>
+                    <a href="tel:{{ shelter_info.phone }}" class="contact-btn contact-btn-phone">
+                        <span>Call Us</span> &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <!-- 2. Physical Address Card -->
+            <div class="contact-card">
+                <div class="contact-card-icon-wrapper icon-location">
+                    <span class="contact-card-icon" aria-hidden="true">📍</span>
+                </div>
+                <div class="contact-card-content">
+                    <span class="contact-card-tag">Physical Address</span>
+                    <h2 class="contact-card-value-facility">
+                        {{ shelter_info.name }}
+                    </h2>
+                    <address class="contact-card-address">
+                        {{ shelter_info.address }}
+                    </address>
+                    <div class="contact-badge-info">
+                        Bengaluru, Karnataka &bull; Pincode 560060
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Email Card -->
+            <div class="contact-card">
+                <div class="contact-card-icon-wrapper icon-email">
+                    <span class="contact-card-icon" aria-hidden="true">✉️</span>
+                </div>
+                <div class="contact-card-content">
+                    <span class="contact-card-tag">Email Address</span>
+                    <h2 class="contact-card-value">
+                        <a href="mailto:{{ shelter_info.email }}" class="contact-action-link" title="Email Pawfect Home">{{ shelter_info.email }}</a>
+                    </h2>
+                    <p class="contact-card-desc">
+                        Adoption inquiries, sponsorship queries, volunteering, and general information.
+                    </p>
+                    <a href="mailto:{{ shelter_info.email }}" class="contact-btn contact-btn-email">
+                        <span>Send Email</span> &rarr;
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+/* ==========================================================================
+   Pawfect Home - Elegant Contact Us Styles
+   Theme: Powder-blue (#eef5fb), White (#ffffff), Slate Navy (#2c4b64),
+          Soft Lavender (#f0eefa)
+   Fonts: Quicksand, Nunito, system-ui
+   ========================================================================== */
+
+.contact-page-wrapper {
+    background-color: #f8fafc;
+    min-height: calc(100vh - 160px);
+    display: flex;
+    flex-direction: column;
+}
+
+/* Hero Section */
+.contact-hero-section {
+    position: relative;
+    background: linear-gradient(135deg, #eef5fb 0%, #f0eefa 55%, #ffffff 100%);
+    padding: 3.5rem 1rem 3rem 1rem;
+    border-bottom: 1px solid rgba(74, 107, 130, 0.12);
+    overflow: hidden;
+}
+
+.contact-paw-watermark {
+    position: absolute;
+    color: rgba(107, 91, 149, 0.05);
+    pointer-events: none;
+    user-select: none;
+}
+.contact-paw-1 {
+    top: 15px;
+    left: 4%;
+    width: 120px;
+    height: 120px;
+    transform: rotate(-15deg);
+}
+.contact-paw-2 {
+    bottom: 10px;
+    right: 5%;
+    width: 110px;
+    height: 110px;
+    transform: rotate(20deg);
+}
+
+.contact-hero-content {
+    max-width: 720px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+}
+
+.badge-blue {
+    background: rgba(74, 107, 130, 0.12);
+    color: #2c4b64;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.9rem;
+}
+
+.contact-hero-title {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1e3549;
+    margin-bottom: 0.85rem;
+    line-height: 1.25;
+}
+
+.contact-hero-subtitle {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.08rem;
+    color: #4a5d6e;
+    line-height: 1.65;
+    margin: 0 auto;
+}
+
+/* Cards Container & Grid */
+.contact-cards-container {
+    padding: 3.5rem 1rem;
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.contact-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    width: 100%;
+}
+
+@media (max-width: 992px) {
+    .contact-cards-grid {
+        grid-template-columns: 1fr;
+        max-width: 580px;
+        margin: 0 auto;
+        gap: 1.5rem;
+    }
+}
+
+/* Contact Card Component */
+.contact-card {
+    background: #ffffff;
+    border: 1px solid #dce8f3;
+    border-radius: 16px;
+    padding: 2.25rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    box-shadow: 0 4px 18px rgba(44, 75, 100, 0.05);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    position: relative;
+}
+
+.contact-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 28px rgba(44, 75, 100, 0.1);
+    border-color: #b8d4ec;
+}
+
+.contact-card-icon-wrapper {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+    transition: transform 0.2s ease;
+}
+
+.contact-card:hover .contact-card-icon-wrapper {
+    transform: scale(1.08);
+}
+
+.icon-phone {
+    background: #eef5fb;
+    border: 2px solid #c9e0f3;
+}
+.icon-location {
+    background: #f7f6fc;
+    border: 2px solid #dfdcf3;
+}
+.icon-email {
+    background: #fdf6f7;
+    border: 2px solid #f6dbe0;
+}
+
+.contact-card-icon {
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+.contact-card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    width: 100%;
+}
+
+.contact-card-tag {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #64748b;
+    margin-bottom: 0.5rem;
+}
+
+.contact-card-value {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #1e3549;
+    margin-bottom: 0.65rem;
+    word-break: break-word;
+}
+
+.contact-card-value-facility {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.22rem;
+    font-weight: 700;
+    color: #1e3549;
+    margin-bottom: 0.45rem;
+}
+
+.contact-action-link {
+    color: #2c4b64;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.contact-action-link:hover {
+    color: #55447a;
+    text-decoration: underline;
+}
+
+.contact-card-address {
+    font-family: 'Nunito', sans-serif;
+    font-style: normal;
+    font-size: 0.96rem;
+    color: #475569;
+    line-height: 1.6;
+    margin-bottom: 0.85rem;
+    max-width: 320px;
+}
+
+.contact-card-desc {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.92rem;
+    color: #64748b;
+    line-height: 1.5;
+    margin-bottom: 1.25rem;
+    flex: 1;
+}
+
+.contact-badge-info {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid #e2e8f0;
+}
+
+.contact-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 0.92rem;
+    padding: 0.55rem 1.25rem;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    margin-top: auto;
+}
+
+.contact-btn-phone {
+    background: #eef5fb;
+    color: #2c4b64;
+    border: 1px solid #c9e0f3;
+}
+.contact-btn-phone:hover {
+    background: #2c4b64;
+    color: #ffffff;
+    border-color: #2c4b64;
+}
+
+.contact-btn-email {
+    background: #f7f6fc;
+    color: #55447a;
+    border: 1px solid #dfdcf3;
+}
+.contact-btn-email:hover {
+    background: #55447a;
+    color: #ffffff;
+    border-color: #55447a;
+}
+</style>
+{% endblock %}

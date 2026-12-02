@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Join Our Volunteer Team | Pawfect Home{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <div class="paw-badge badge-blue">Make a Difference 🤝</div>
+        <h1 class="page-title">Pawfect Home Volunteer Program</h1>
+        <p class="page-subtitle">
+            Our volunteers are the heartbeat of our shelter. Help with animal care, dog walking, social events, medical support, and fostering.
+        </p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container">
+        <div class="detail-grid">
+            <!-- Left Column: Registration or Profile Info -->
+            <div>
+                {% if is_anonymous %}
+                <div class="paw-card text-center" style="padding: 2.5rem 1.5rem;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">🐾</div>
+                    <h2 class="section-title">Sign In to Register</h2>
+                    <p class="section-description" style="margin-bottom: 1.5rem;">
+                        To apply as a volunteer and track your activities, please log in with your Pawfect Home account or create a new account with the Volunteer role.
+                    </p>
+                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                        <a href="{% url 'login' %}?next={% url 'volunteer_register' %}" class="paw-btn paw-btn-primary">
+                            Log In
+                        </a>
+                        <a href="{% url 'signup' %}" class="paw-btn paw-btn-secondary">
+                            Create Account
+                        </a>
+                    </div>
+                </div>
+
+                {% else %}
+                <div class="paw-card">
+                    {% if volunteer %}
+                        <div class="d-flex justify-between items-center mb-2" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+                            <h2 style="font-size: 1.4rem; color: var(--navy-primary); margin: 0;">
+                                Your Volunteer Application
+                            </h2>
+                            {% if volunteer.status == 'Active' %}
+                                <span class="paw-badge badge-success">Active Volunteer ✨</span>
+                            {% elif volunteer.status == 'Pending' %}
+                                <span class="paw-badge badge-warning">Application Under Review ⏳</span>
+                            {% else %}
+                                <span class="paw-badge badge-danger">Status: Inactive</span>
+                            {% endif %}
+                        </div>
+
+                        {% if volunteer.status == 'Active' %}
+                            <div class="paw-alert paw-alert-success mb-3" style="background-color: #e8f5e9; border: 1px solid #c8e6c9; color: #2e7d32; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                                <strong>🎉 Congratulations!</strong> Your volunteer profile is active. You can now be assigned to shelter events and activities.
+                                <div style="margin-top: 0.5rem;">
+                                    <a href="{% url 'volunteer_dashboard' %}" class="paw-btn paw-btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.85rem;">
+                                        Go to Volunteer Dashboard &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        {% elif volunteer.status == 'Pending' %}
+                            <div class="paw-alert paw-alert-warning mb-3" style="background-color: #fff9c4; border: 1px solid #fff59d; color: #f57f17; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                                <strong>⏳ Review in Progress:</strong> Our volunteer coordinator is reviewing your application and skills. Once approved, you will be notified and can join activities!
+                            </div>
+                        {% endif %}
+
+                        <p class="text-muted" style="margin-bottom: 1.25rem;">
+                            Need to update your available days or skills? Edit the details below and save changes.
+                        </p>
+                    {% else %}
+                        <h2 style="font-size: 1.4rem; color: var(--navy-primary); margin-bottom: 0.5rem;">
+                            Volunteer Application Form
+                        </h2>
+                        <p class="text-muted" style="margin-bottom: 1.5rem;">
+                            Tell us about your interests, skills, and weekly availability. We'll find the best opportunities for you!
+                        </p>
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <!-- Preference Selector -->
+                        <div class="form-group mb-4" style="background: var(--pastel-blue-light); padding: 1.25rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                            <label class="form-label" style="font-weight: bold; color: var(--navy-primary); font-size: 1.05rem; margin-bottom: 0.5rem; display: block;">
+                                {{ form.preference.label }} <span class="text-danger">*</span>
+                            </label>
+
+                            <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 0.75rem;">
+                                {% for radio in form.preference %}
+                                    <label style="display: flex; align-items: flex-start; gap: 0.6rem; cursor: pointer; padding: 0.5rem; background: #ffffff; border-radius: 6px; border: 1px solid var(--border-color);">
+                                        {{ radio.tag }}
+                                        <span style="font-weight: 600; color: #333;">{{ radio.choice_label }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+
+                            <div style="font-size: 0.85rem; color: #555; background: #ffffff; padding: 0.75rem; border-radius: 6px; border-left: 3px solid var(--accent-blue);">
+                                <strong style="color: var(--navy-primary);">Guide to Options:</strong>
+                                <ul style="margin: 0.35rem 0 0 1rem; padding: 0; line-height: 1.45;">
+                                    <li><strong>Regular Duties:</strong> Feeding, cleaning enclosures, grooming, dog walking, watering and routine animal care.</li>
+                                    <li><strong>Special Activities:</strong> Adoption drives, vaccination camps, fundraising, awareness campaigns and community outreach.</li>
+                                    <li><strong>Both:</strong> Willing to participate in both categories whenever opportunities are open.</li>
+                                </ul>
+                            </div>
+                            {% if form.preference.errors %}
+                                <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.35rem;">{{ form.preference.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label" for="{{ form.skills.id_for_label }}">
+                                {{ form.skills.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.skills }}
+                            {% if form.skills.help_text %}
+                                <small class="text-muted" style="display:block; margin-top: 0.25rem;">{{ form.skills.help_text }}</small>
+                            {% endif %}
+                            {% if form.skills.errors %}
+                                <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.skills.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label" for="{{ form.availability.id_for_label }}">
+                                {{ form.availability.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.availability }}
+                            {% if form.availability.help_text %}
+                                <small class="text-muted" style="display:block; margin-top: 0.25rem;">{{ form.availability.help_text }}</small>
+                            {% endif %}
+                            {% if form.availability.errors %}
+                                <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.availability.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="form-label" for="{{ form.contact.id_for_label }}">
+                                {{ form.contact.label }}
+                            </label>
+                            {{ form.contact }}
+                            <small class="text-muted" style="display:block; margin-top: 0.25rem;">
+                                Primary phone registered with your user account: {{ request.user.profile.phone|default:"Not specified" }}
+                            </small>
+                            {% if form.contact.errors %}
+                                <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.contact.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <button type="submit" class="paw-btn paw-btn-primary" style="width: 100%;">
+                            {% if volunteer %}Update My Details{% else %}Submit Volunteer Application{% endif %}
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Column: Volunteer Roles & FAQ -->
+            <div>
+                <div class="paw-card mb-3">
+                    <h3 style="color: var(--navy-primary); font-size: 1.2rem; margin-bottom: 1rem;">
+                        🐶 How You Can Help
+                    </h3>
+                    <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.85rem;">
+                        <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
+                            <span style="font-size: 1.3rem;">🦮</span>
+                            <div>
+                                <strong>Dog Walking & Exercise</strong>
+                                <p style="font-size: 0.88rem; color: #666; margin: 0.2rem 0 0 0;">Help shelter dogs stay happy, active, and socialized.</p>
+                            </div>
+                        </li>
+                        <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
+                            <span style="font-size: 1.3rem;">🧼</span>
+                            <div>
+                                <strong>Shelter Care & Grooming</strong>
+                                <p style="font-size: 0.88rem; color: #666; margin: 0.2rem 0 0 0;">Maintain clean living spaces and brush animals to look their best.</p>
+                            </div>
+                        </li>
+                        <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
+                            <span style="font-size: 1.3rem;">🎉</span>
+                            <div>
+                                <strong>Adoption Drives & Events</strong>
+                                <p style="font-size: 0.88rem; color: #666; margin: 0.2rem 0 0 0;">Assist in community outreach and finding forever homes for our pets.</p>
+                            </div>
+                        </li>
+                        <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
+                            <span style="font-size: 1.3rem;">📸</span>
+                            <div>
+                                <strong>Photography & Media</strong>
+                                <p style="font-size: 0.88rem; color: #666; margin: 0.2rem 0 0 0;">Take photos and share stories to inspire prospective adopters.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="paw-card">
+                    <h3 style="color: var(--navy-primary); font-size: 1.2rem; margin-bottom: 0.75rem;">
+                        📋 Application Process
+                    </h3>
+                    <ol style="margin: 0; padding-left: 1.2rem; color: #555; font-size: 0.9rem; line-height: 1.6;">
+                        <li>Submit your skills and weekly availability online.</li>
+                        <li>Shelter admin reviews application details.</li>
+                        <li>Once activated, you receive access to join shelter activities.</li>
+                        <li>Log in and confirm your participation in events via your Volunteer Dashboard.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

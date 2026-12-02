@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shelter Activities & Duties | Admin Panel{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <div class="pets-header-flex">
+            <div>
+                <span class="paw-badge badge-blue">Admin Control Panel 📅</span>
+                <h1 class="page-title">Volunteer Work Management</h1>
+                <p class="page-subtitle">
+                    Coordinate ongoing Regular Duties (recurring schedules & shifts) and scheduled Special Activities (specific dates & durations).
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.75rem;">
+                <a href="{% url 'admin_activity_create' %}" class="paw-btn paw-btn-primary">
+                    + Schedule New Duty / Event
+                </a>
+                <a href="{% url 'admin_volunteer_list' %}" class="paw-btn paw-btn-secondary">
+                    Volunteers List 👥
+                </a>
+            </div>
+        </div>
+
+        <!-- Metric Badges by Category -->
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+            <div class="paw-card" style="padding: 0.75rem 1.25rem; flex: 1; min-width: 140px; text-align: center; border-left: 4px solid #2e7d32;">
+                <span style="font-size: 1.5rem; font-weight: bold; color: #2e7d32; display: block;">{{ regular_duties_count }}</span>
+                <span style="font-size: 0.85rem; color: #666;">🧹 Regular Duties (Recurring)</span>
+            </div>
+            <div class="paw-card" style="padding: 0.75rem 1.25rem; flex: 1; min-width: 140px; text-align: center; border-left: 4px solid var(--accent-blue);">
+                <span style="font-size: 1.5rem; font-weight: bold; color: var(--navy-primary); display: block;">{{ special_activities_count }}</span>
+                <span style="font-size: 0.85rem; color: #666;">🎉 Special Activities (Dated Events)</span>
+            </div>
+        </div>
+
+        <!-- Filter Form -->
+        <div class="paw-card filter-card" style="margin-top: 1.5rem;">
+            <form method="GET" action="{% url 'admin_activity_list' %}" class="filter-form">
+                <div class="filter-group">
+                    <label for="q" class="filter-label">Search</label>
+                    <input type="text" name="q" id="q" value="{{ search_query }}" placeholder="Search by title, location, schedule..." class="paw-input filter-select">
+                </div>
+
+                <div class="filter-group">
+                    <label for="category" class="filter-label">Category Filter</label>
+                    <select name="category" id="category" class="paw-select filter-select">
+                        <option value="">All Categories</option>
+                        {% for code, label in category_choices %}
+                            <option value="{{ code }}" {% if category_filter == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="status" class="filter-label">Status Filter</label>
+                    <select name="status" id="status" class="paw-select filter-select">
+                        <option value="">All Statuses</option>
+                        {% for code, label in status_choices %}
+                            <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-actions" style="display: flex; gap: 0.5rem; align-items: flex-end;">
+                    <button type="submit" class="paw-btn paw-btn-primary">Filter</button>
+                    {% if category_filter or status_filter or search_query %}
+                        <a href="{% url 'admin_activity_list' %}" class="paw-btn paw-btn-secondary">Reset</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container">
+        {% if activities %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.5rem;">
+                {% for act in activities %}
+                <div class="paw-card" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid {% if act.category == 'Regular Duty' %}#4caf50{% else %}var(--accent-blue){% endif %};">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; gap: 0.5rem;">
+                            <div>
+                                {% if act.category == 'Regular Duty' %}
+                                    <span class="paw-badge badge-success" style="font-size: 0.75rem; margin-bottom: 0.25rem; display: inline-block;">
+                                        🧹 Regular Duty
+                                    </span>
+                                {% else %}
+                                    <span class="paw-badge badge-blue" style="font-size: 0.75rem; margin-bottom: 0.25rem; display: inline-block;">
+                                        🎉 Special Event
+                                    </span>
+                                {% endif %}
+                                <h3 style="font-size: 1.2rem; color: var(--navy-primary); margin: 0;">
+                                    <a href="{% url 'admin_activity_detail' act.activity_id %}" style="text-decoration: none; color: inherit;">
+                                        {{ act.title }}
+                                    </a>
+                                </h3>
+                            </div>
+
+                            {% if act.status == 'Upcoming' %}
+                                <span class="paw-badge badge-blue">{{ act.status }}</span>
+                            {% elif act.status == 'In Progress' %}
+                                <span class="paw-badge badge-warning">{{ act.status }}</span>
+                            {% elif act.status == 'Completed' %}
+                                <span class="paw-badge badge-success">{{ act.status }}</span>
+                            {% else %}
+                                <span class="paw-badge badge-secondary">{{ act.status }}</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Schedule Box: Custom for Regular vs Special -->
+                        <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 6px; padding: 0.65rem 0.85rem; margin-bottom: 0.75rem; font-size: 0.88rem;">
+                            {% if act.category == 'Regular Duty' %}
+                                <p style="margin: 0 0 0.25rem 0; color: #2e7d32; font-weight: bold;">
+                                    🔄 Recurrence: {{ act.get_recurring_schedule_display }}
+                                </p>
+                                {% if act.schedule_details %}
+                                    <p style="margin: 0; color: #444;">
+                                        ⏱️ Shift / Days: {{ act.schedule_details }}
+                                    </p>
+                                {% endif %}
+                                {% if act.activity_date %}
+                                    <p style="margin: 0.25rem 0 0 0; color: #777; font-size: 0.8rem;">
+                                        Effective from: {{ act.activity_date|date:"M d, Y" }}
+                                    </p>
+                                {% endif %}
+                            {% else %}
+                                <p style="margin: 0 0 0.25rem 0; color: var(--navy-primary); font-weight: bold;">
+                                    📆 Event Date: {{ act.activity_date|date:"l, F d, Y"|default:"Date Pending" }}
+                                </p>
+                                {% if act.start_time and act.end_time %}
+                                    <p style="margin: 0; color: #444;">
+                                        ⏱️ Time: {{ act.start_time|time:"g:i A" }} - {{ act.end_time|time:"g:i A" }}
+                                    </p>
+                                {% elif act.schedule_details %}
+                                    <p style="margin: 0; color: #444;">
+                                        ⏱️ Duration: {{ act.schedule_details }}
+                                    </p>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+
+                        <p style="margin: 0 0 0.35rem 0; color: #555; font-size: 0.9rem;">
+                            <strong>Location:</strong> 📍 {{ act.location }}
+                        </p>
+                        <p style="margin: 0 0 0.75rem 0; color: #555; font-size: 0.9rem;">
+                            <strong>Confirmed Volunteers:</strong> 👥 {{ act.confirmed_count }} / {{ act.capacity }}
+                        </p>
+                        <p style="margin: 0 0 1rem 0; color: #666; font-size: 0.9rem; line-height: 1.4;">
+                            {{ act.description|truncatewords:18 }}
+                        </p>
+                    </div>
+
+                    <div style="border-top: 1px solid var(--border-color); padding-top: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+                        <a href="{% url 'admin_activity_edit' act.activity_id %}" class="paw-btn paw-btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;">
+                            Edit
+                        </a>
+                        <a href="{% url 'admin_activity_detail' act.activity_id %}" class="paw-btn paw-btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;">
+                            Manage Team ({{ act.confirmed_count }}/{{ act.capacity }}) &rarr;
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="paw-card text-center" style="padding: 3rem 1.5rem;">
+                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📅</div>
+                <h3 style="color: var(--navy-primary); margin-bottom: 0.5rem;">No Activities or Duties Found</h3>
+                <p style="color: #666; margin-bottom: 1.5rem;">There are no volunteer duties or events matching your criteria.</p>
+                <a href="{% url 'admin_activity_create' %}" class="paw-btn paw-btn-primary">
+                    + Schedule New Duty / Event
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

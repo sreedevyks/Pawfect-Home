@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Shelter Expenses | Pawfect Home Admin{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <a href="{% url 'finance_dashboard' %}" class="back-link">&larr; Back to Financial Dashboard</a>
+        <div class="paw-badge badge-blue">Admin Expenditure Ledger 📋</div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 class="page-title">Operational Expenses</h1>
+                <p class="page-subtitle">
+                    Record, audit, and track operational disbursements, veterinary supplies, food stocks, and maintenance.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="{% url 'expense_create' %}" class="paw-btn paw-btn-primary">
+                    ➕ Add New Expense
+                </a>
+                <a href="{% url 'export_expenses_csv' %}?category={{ category_filter }}&start_date={{ start_date }}&end_date={{ end_date }}" class="paw-btn paw-btn-secondary">
+                    📥 Export CSV
+                </a>
+            </div>
+        </div>
+
+        <!-- Metric Badges -->
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+            <div class="paw-card" style="padding: 1rem 1.25rem; flex: 1; min-width: 180px; text-align: center; border-left: 4px solid #c62828;">
+                <span style="font-size: 1.6rem; font-weight: bold; color: #c62828; display: block;">₹{{ total_amount|floatformat:2 }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Total Filtered Expenses</span>
+            </div>
+            <div class="paw-card" style="padding: 1rem 1.25rem; flex: 1; min-width: 180px; text-align: center; border-left: 4px solid var(--accent-blue);">
+                <span style="font-size: 1.6rem; font-weight: bold; color: var(--navy-primary); display: block;">{{ total_count }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Recorded Expense Entries</span>
+            </div>
+        </div>
+
+        <!-- Filter & Search Form -->
+        <div class="paw-card filter-card" style="margin-top: 1.5rem;">
+            <form method="GET" action="{% url 'expense_list' %}" class="filter-form" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+                
+                <div style="flex: 1; min-width: 180px;">
+                    <label class="form-label" style="font-size: 0.85rem; margin-bottom: 0.25rem;">Search Title / Description</label>
+                    <input type="text" name="q" value="{{ search_query }}" placeholder="e.g. Dog Food, Vaccines, Electricity..." class="paw-input" style="padding: 0.4rem 0.75rem;">
+                </div>
+
+                <div style="min-width: 160px;">
+                    <label class="form-label" style="font-size: 0.85rem; margin-bottom: 0.25rem;">Category</label>
+                    <select name="category" class="paw-select" style="padding: 0.4rem 0.75rem;">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div style="min-width: 150px;">
+                    <label class="form-label" style="font-size: 0.85rem; margin-bottom: 0.25rem;">Sort By</label>
+                    <select name="sort" class="paw-select" style="padding: 0.4rem 0.75rem;">
+                        <option value="date_desc" {% if sort_by == 'date_desc' %}selected{% endif %}>Newest Date First</option>
+                        <option value="date_asc" {% if sort_by == 'date_asc' %}selected{% endif %}>Oldest Date First</option>
+                        <option value="amount_desc" {% if sort_by == 'amount_desc' %}selected{% endif %}>Highest Amount</option>
+                        <option value="amount_asc" {% if sort_by == 'amount_asc' %}selected{% endif %}>Lowest Amount</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="form-label" style="font-size: 0.85rem; margin-bottom: 0.25rem;">From Date</label>
+                    <input type="date" name="start_date" value="{{ start_date }}" class="paw-input" style="padding: 0.35rem 0.6rem;">
+                </div>
+
+                <div>
+                    <label class="form-label" style="font-size: 0.85rem; margin-bottom: 0.25rem;">To Date</label>
+                    <input type="date" name="end_date" value="{{ end_date }}" class="paw-input" style="padding: 0.35rem 0.6rem;">
+                </div>
+
+                <div style="display: flex; gap: 0.5rem;">
+                    <button type="submit" class="paw-btn paw-btn-primary" style="padding: 0.45rem 1rem;">Filter</button>
+                    {% if category_filter or search_query or start_date or end_date %}
+                        <a href="{% url 'expense_list' %}" class="paw-btn paw-btn-secondary" style="padding: 0.45rem 1rem;">Clear</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container">
+        {% if expenses %}
+            <div class="paw-card" style="padding: 0; overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem;">
+                    <thead>
+                        <tr style="background: var(--pastel-blue-light); border-bottom: 2px solid var(--border-color); color: var(--navy-primary);">
+                            <th style="padding: 1rem;">ID</th>
+                            <th style="padding: 1rem;">Expense Title</th>
+                            <th style="padding: 1rem;">Category</th>
+                            <th style="padding: 1rem;">Amount</th>
+                            <th style="padding: 1rem;">Date</th>
+                            <th style="padding: 1rem;">Facility</th>
+                            <th style="padding: 1rem;">Receipt</th>
+                            <th style="padding: 1rem; text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exp in expenses %}
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 1rem; font-weight: bold; color: #777;">
+                                #{{ exp.expense_id }}
+                            </td>
+                            <td style="padding: 1rem; font-weight: bold; color: var(--navy-primary);">
+                                <a href="{% url 'expense_detail' exp.expense_id %}" style="text-decoration: none; color: inherit;">
+                                    {{ exp.title }}
+                                </a>
+                                {% if exp.description %}
+                                    <div style="font-size: 0.82rem; color: #666; font-weight: normal;">{{ exp.description|truncatewords:10 }}</div>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem;">
+                                <span class="paw-badge badge-blue">{{ exp.category }}</span>
+                            </td>
+                            <td style="padding: 1rem; font-weight: bold; color: #c62828; font-size: 1.05rem;">
+                                ₹{{ exp.amount|floatformat:2 }}
+                            </td>
+                            <td style="padding: 1rem; color: #555;">
+                                {{ exp.expense_date|date:"M d, Y" }}
+                            </td>
+                            <td style="padding: 1rem; color: #666; font-size: 0.88rem;">
+                                {{ exp.shelter.name }}
+                            </td>
+                            <td style="padding: 1rem;">
+                                {% if exp.receipt_document %}
+                                    <a href="{{ exp.receipt_document.url }}" target="_blank" style="color: var(--accent-blue); font-weight: bold; text-decoration: none;">
+                                        📎 Document
+                                    </a>
+                                {% else %}
+                                    <span style="color: #aaa;">None</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem; text-align: right; white-space: nowrap;">
+                                <a href="{% url 'expense_detail' exp.expense_id %}" class="paw-btn paw-btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.82rem;">
+                                    View
+                                </a>
+                                <a href="{% url 'expense_edit' exp.expense_id %}" class="paw-btn paw-btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.82rem;">
+                                    Edit
+                                </a>
+                                <a href="{% url 'expense_delete' exp.expense_id %}" class="paw-btn" style="padding: 0.3rem 0.6rem; font-size: 0.82rem; background: #ffebee; color: #c62828; border: 1px solid #ffcdd2;">
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="paw-card text-center" style="padding: 3rem 1.5rem;">
+                <div style="font-size: 3rem; margin-bottom: 0.5rem;">🧾</div>
+                <h3 style="color: var(--navy-primary); margin-bottom: 0.5rem;">No Expenses Recorded</h3>
+                <p style="color: #666; margin-bottom: 1.5rem;">No expense transactions matched your search or filter criteria.</p>
+                <a href="{% url 'expense_create' %}" class="paw-btn paw-btn-primary">Record First Expense</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

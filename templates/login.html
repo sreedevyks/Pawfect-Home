@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Log In | Pawfect Home{% endblock %}
+
+{% block content %}
+
+<style>
+    .login-section {
+        min-height: 75vh;
+        padding: 60px 20px;
+        background: #F4F8FC;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 450px;
+        background: #FFFFFF;
+        padding: 40px;
+        border-radius: 24px;
+        box-shadow: 0 8px 30px rgba(123, 175, 212, 0.15);
+    }
+
+    .login-card h1 {
+        text-align: center;
+        color: #3B7FB8;
+        font-family: 'Nunito', sans-serif;
+        margin-bottom: 10px;
+    }
+
+    .login-subtitle {
+        text-align: center;
+        color: #475A6E;
+        margin-bottom: 30px;
+    }
+
+    .login-card label {
+        display: block;
+        color: #2C3E50;
+        margin-bottom: 7px;
+        font-weight: 700;
+    }
+
+    .login-card input {
+        width: 100%;
+        padding: 13px 14px;
+        margin-bottom: 20px;
+        border: 1px solid #C5DAEC;
+        border-radius: 12px;
+        background: #FAFCFF;
+        color: #243447;
+        font-family: 'Nunito', sans-serif;
+        font-size: 15px;
+        box-sizing: border-box;
+    }
+
+    .login-card input:focus {
+        outline: none;
+        border-color: #5BA4DF;
+        box-shadow: 0 0 5px rgba(91, 164, 223, 0.4);
+    }
+
+    .login-button {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #5BA4DF 0%, #3B7FB8 100%);
+        color: white;
+        font-size: 17px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .login-button:hover {
+        background: #3B7FB8;
+    }
+
+    .login-signup {
+        text-align: center;
+        margin-top: 22px;
+        color: #475A6E;
+    }
+
+    .login-signup a {
+        color: #3B7FB8;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+    .login-message {
+        padding: 10px;
+        margin-bottom: 18px;
+        background: #FFF0F3;
+        color: #A63350;
+        border-radius: 10px;
+    }
+
+    @media (max-width: 600px) {
+        .login-card {
+            padding: 25px 20px;
+        }
+    }
+</style>
+
+<section class="login-section">
+    <div class="login-card">
+
+        <h1>Welcome Back! 🐾</h1>
+
+        <p class="login-subtitle">
+            Log in to continue your Pawfect Home journey.
+        </p>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="login-message">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            <label for="username">Username</label>
+            <input type="text" name="username" id="username" placeholder="Enter your username" required>
+
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password" placeholder="Enter your password" required>
+
+            <button type="submit" class="login-button">
+                Log In
+            </button>
+        </form>
+
+        <p class="login-signup">
+            Don't have an account?
+            <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign Up</a>
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}

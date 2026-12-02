@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin - Manage Adoption Applications | Pawfect Home{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <div class="pets-header-flex">
+            <div>
+                <span class="paw-badge badge-blue">Admin Control Panel 📋</span>
+                <h1 class="page-title">Adoption Applications Management</h1>
+                <p class="page-subtitle">
+                    Review incoming adoption questionnaires, manage candidate approvals, record payments, and finalize adoptions.
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'admin_dashboard' %}" class="paw-btn paw-btn-secondary">
+                    Admin Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Search & Filter Card -->
+        <div class="paw-card filter-card">
+            <form method="GET" action="{% url 'admin_adoption_list' %}" class="filter-form">
+                <div class="filter-group">
+                    <label for="q" class="filter-label">Search Applicant or Pet</label>
+                    <input type="text" name="q" id="q" value="{{ query }}" placeholder="Search name, username, email, pet..." class="paw-input filter-select">
+                </div>
+
+                <div class="filter-group">
+                    <label for="status" class="filter-label">Filter by Status</label>
+                    <select name="status" id="status" class="paw-select filter-select">
+                        <option value="">All Statuses</option>
+                        {% for code, label in status_choices %}
+                            <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit" class="paw-btn paw-btn-primary filter-btn">
+                        <span>🔍</span> Search & Filter
+                    </button>
+                    {% if query or status_filter %}
+                        <a href="{% url 'admin_adoption_list' %}" class="paw-btn paw-btn-secondary filter-btn">Clear</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <!-- Applications Table -->
+        <div class="paw-card table-responsive-card">
+            {% if applications %}
+                <table class="paw-table">
+                    <thead>
+                        <tr>
+                            <th>App #</th>
+                            <th>Pet</th>
+                            <th>Applicant</th>
+                            <th>Contact</th>
+                            <th>Applied Date</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                            <tr>
+                                <td><strong>#{{ app.application_id }}</strong></td>
+                                <td>
+                                    <a href="{% url 'pet_detail' app.pet.pet_id %}" class="table-link">
+                                        <strong>{{ app.pet.name }}</strong> ({{ app.pet.species }})
+                                    </a>
+                                </td>
+                                <td>
+                                    {{ app.adopter.first_name }} {{ app.adopter.last_name }}
+                                    <small class="table-subtext">@{{ app.adopter.username }}</small>
+                                </td>
+                                <td>
+                                    {{ app.adopter.email }}
+                                    {% if app.adopter.profile.phone %}
+                                    <small class="table-subtext">{{ app.adopter.profile.phone }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ app.application_date }}</td>
+                                <td>
+                                    {% if app.status == 'Approved' %}
+                                        <span class="paw-badge badge-mint">{{ app.status }}</span>
+                                    {% elif app.status == 'Under review' %}
+                                        <span class="paw-badge badge-blue">{{ app.status }}</span>
+                                    {% elif app.status == 'Completed' %}
+                                        <span class="paw-badge badge-lavender">Adopted</span>
+                                    {% elif app.status == 'Rejected' %}
+                                        <span class="paw-badge badge-pink">{{ app.status }}</span>
+                                    {% else %}
+                                        <span class="paw-badge badge-cream">{{ app.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if app.payment %}
+                                        <span class="table-pill-paid">₹{{ app.payment.amount }} ({{ app.payment.payment_status }})</span>
+                                    {% else %}
+                                        <span class="table-subtext">Unrecorded</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'admin_adoption_detail' app.application_id %}" class="paw-btn paw-btn-secondary btn-sm">
+                                        Review &rarr;
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-state-card text-center">
+                    <p class="text-secondary">No adoption applications found matching your criteria.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

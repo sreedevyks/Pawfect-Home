@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Update Assignment Status | Pawfect Home{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <a href="{% url 'volunteer_dashboard' %}" class="back-link">&larr; Back to Dashboard</a>
+        <div class="paw-badge badge-blue">Participation Update 📋</div>
+        <h1 class="page-title">Activity: {{ assignment.activity.title }}</h1>
+        <p class="page-subtitle">
+            Update your participation or confirm attendance for this shelter event.
+        </p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container" style="max-width: 680px;">
+        <div class="paw-card">
+            <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 1.25rem; margin-bottom: 1.5rem;">
+                <h3 style="color: var(--navy-primary); margin: 0 0 0.5rem 0;">Event Details</h3>
+                <p style="margin: 0 0 0.35rem 0; color: #555;"><strong>Date:</strong> 📆 {{ assignment.activity.activity_date|date:"l, F d, Y" }}</p>
+                <p style="margin: 0 0 0.35rem 0; color: #555;"><strong>Location:</strong> 📍 {{ assignment.activity.location }}</p>
+                <p style="margin: 0 0 0.75rem 0; color: #555;"><strong>Current Status:</strong> <span class="paw-badge badge-blue">{{ assignment.activity.status }}</span></p>
+                <p style="margin: 0; color: #666; font-size: 0.95rem; line-height: 1.5;">
+                    {{ assignment.activity.description }}
+                </p>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-group mb-4">
+                    <label class="form-label" for="{{ form.completion_status.id_for_label }}">
+                        {{ form.completion_status.label }} <span class="text-danger">*</span>
+                    </label>
+                    {{ form.completion_status }}
+                    <small class="text-muted" style="display: block; margin-top: 0.4rem;">
+                        Select <strong>Confirmed</strong> if you will attend, or <strong>Completed</strong> once you have finished helping out.
+                    </small>
+                    {% if form.completion_status.errors %}
+                        <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.completion_status.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <a href="{% url 'volunteer_dashboard' %}" class="paw-btn paw-btn-secondary">
+                        Cancel
+                    </a>
+                    <button type="submit" class="paw-btn paw-btn-primary">
+                        Save Status
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

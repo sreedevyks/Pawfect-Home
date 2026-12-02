@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Confirm Withdrawal - Pawfect Home{% endblock %}
+
+{% block content %}
+<div class="paw-container form-page-wrapper">
+    <div class="paw-card confirm-delete-card text-center">
+        <div class="delete-icon">⚠️</div>
+        <span class="paw-badge badge-pink">Confirm Action</span>
+        <h2 class="confirm-title">Withdraw Request?</h2>
+        <p class="confirm-desc">
+            Are you sure you want to withdraw <strong>{{ item_title }}</strong>? 
+            This will mark the request as closed/withdrawn.
+        </p>
+
+        <form method="POST" class="delete-form">
+            {% csrf_token %}
+            <div class="confirm-actions">
+                <button type="submit" class="paw-btn paw-btn-primary delete-confirm-btn">
+                    Yes, Withdraw
+                </button>
+                <a href="{% url cancel_url %}" class="paw-btn paw-btn-secondary">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Income & Revenue Records | Pawfect Home Admin{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <a href="{% url 'finance_dashboard' %}" class="back-link">&larr; Back to Financial Dashboard</a>
+        <div class="paw-badge badge-blue">Admin Revenue Audit 📥</div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 class="page-title">Unified Income Records</h1>
+                <p class="page-subtitle">
+                    Synchronized transactions across General Donations, Animal Sponsorships, and Adoption Care Fees.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="{% url 'export_income_csv' %}?source={{ source_filter }}&status={{ status_filter }}&start_date={{ start_date }}&end_date={{ end_date }}" class="paw-btn paw-btn-secondary">
+                    📥 Export Income CSV
+                </a>
+            </div>
+        </div>
+
+        <!-- Metric Badges -->
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+            <div class="paw-card" style="padding: 1rem 1.25rem; flex: 1; min-width: 180px; text-align: center; border-left: 4px solid #2e7d32;">
+                <span style="font-size: 1.6rem; font-weight: bold; color: #2e7d32; display: block;">₹{{ confirmed_received|floatformat:2 }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Confirmed Received Income</span>
+            </div>
+            <div class="paw-card" style="padding: 1rem 1.25rem; flex: 1; min-width: 180px; text-align: center; border-left: 4px solid #f57f17;">
+                <span style="font-size: 1.6rem; font-weight: bold; color: #f57f17; display: block;">₹{{ pending_total|floatformat:2 }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Pending Verification</span>
+            </div>
+            <div class="paw-card" style="padding: 1rem 1.25rem; flex: 1; min-width: 180px; text-align: center; border-left: 4px solid #c62828;">
+                <span style="font-size: 1.6rem; font-weight: bold; color: #c62828; display: block;">₹{{ failed_total|floatformat:2 }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Failed / Rejected</span>
+            </div>
+            <div class="paw-card" style="padding: 1rem 1.25rem; flex: 1; min-width: 160px; text-align: center; border-left: 4px solid var(--accent-blue);">
+                <span style="font-size: 1.6rem; font-weight: bold; color: var(--navy-primary); display: block;">{{ total_count }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Total Transactions</span>
+            </div>
+        </div>
+
+        <!-- Filter & Search Form -->
+        <div class="paw-card filter-card" style="margin-top: 1.5rem;">
+            <form method="GET" action="{% url 'income_list' %}" class="filter-form" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+                
+                <div style="flex: 1; min-width: 180px;">
+                    <label class="form-label" style="font-size: 0.85rem; margin-bottom: 0.25rem;">Search Ref / Contributor / Pet</label>
+                    <input type="text" name="q" value="{{ search_query }}" placeholder="e.g. DON-2026, Milo, Bank Ref..." class="paw-input" style="padding: 0.4rem 0.75rem;">
+                </div>
+
+                <div style="min-width: 160px;">
+                    <label class="form-label" style="font-size: 0.85rem; margin-bottom: 0.25rem;">Income Source</label>
+                    <select name="source" class="paw-select" style="padding: 0.4rem 0.75rem;">
+                        <option value="">All Revenue Streams</option>
+                        <option value="Donation" {% if source_filter == 'Donation' %}selected{% endif %}>Donation Income</option>
+                        <option value="Sponsorship" {% if source_filter == 'Sponsorship' %}selected{% endif %}>Sponsorship Income</option>
+                        <option value="Adoption" {% if source_filter == 'Adoption' %}selected{% endif %}>Adoption Care Fee Income</option>
+                    </select>
+                </div>
+
+                <div style="min-width: 150px;">
+                    <label class="form-label" style="font-size: 0.85rem; margin-bottom: 0.25rem;">Payment Status</label>
+                    <select name="status" class="paw-select" style="padding: 0.4rem 0.75rem;">
+                        <option value="">All Statuses</option>
+                        <option value="Received" {% if status_filter == 'Received' %}selected{% endif %}>Received (Confirmed)</option>
+                        <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending Verification</option>
+                        <option value="Failed" {% if status_filter == 'Failed' %}selected{% endif %}>Failed</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="form-label" style="font-size: 0.85rem; margin-bottom: 0.25rem;">From Date</label>
+                    <input type="date" name="start_date" value="{{ start_date }}" class="paw-input" style="padding: 0.35rem 0.6rem;">
+                </div>
+
+                <div>
+                    <label class="form-label" style="font-size: 0.85rem; margin-bottom: 0.25rem;">To Date</label>
+                    <input type="date" name="end_date" value="{{ end_date }}" class="paw-input" style="padding: 0.35rem 0.6rem;">
+                </div>
+
+                <div style="display: flex; gap: 0.5rem;">
+                    <button type="submit" class="paw-btn paw-btn-primary" style="padding: 0.45rem 1rem;">Filter</button>
+                    {% if source_filter or status_filter or search_query or start_date or end_date %}
+                        <a href="{% url 'income_list' %}" class="paw-btn paw-btn-secondary" style="padding: 0.45rem 1rem;">Clear</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container">
+        {% if records %}
+            <div class="paw-card" style="padding: 0; overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem;">
+                    <thead>
+                        <tr style="background: var(--pastel-blue-light); border-bottom: 2px solid var(--border-color); color: var(--navy-primary);">
+                            <th style="padding: 1rem;">Ref Code</th>
+                            <th style="padding: 1rem;">Revenue Stream</th>
+                            <th style="padding: 1rem;">Contributor / Adopter</th>
+                            <th style="padding: 1rem;">Target / Pet</th>
+                            <th style="padding: 1rem;">Amount (₹)</th>
+                            <th style="padding: 1rem;">Date</th>
+                            <th style="padding: 1rem;">Method</th>
+                            <th style="padding: 1rem;">Status</th>
+                            <th style="padding: 1rem; text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in records %}
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 1rem; font-weight: bold; color: var(--navy-primary);">
+                                {{ r.reference }}
+                            </td>
+                            <td style="padding: 1rem;">
+                                {% if r.source == 'Donation' %}
+                                    <span class="paw-badge badge-mint">💖 {{ r.source }}</span>
+                                {% elif r.source == 'Sponsorship' %}
+                                    <span class="paw-badge badge-lavender">🐾 {{ r.source }}</span>
+                                {% else %}
+                                    <span class="paw-badge badge-blue">🏠 {{ r.source }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem; font-weight: 500;">
+                                {{ r.contributor }}
+                            </td>
+                            <td style="padding: 1rem; color: #555;">
+                                {{ r.related_pet|default:"Shelter Fund" }}
+                            </td>
+                            <td style="padding: 1rem; font-weight: bold; color: {% if r.payment_status == 'Received' %}#2e7d32{% else %}#555{% endif %}; font-size: 1.05rem;">
+                                ₹{{ r.amount|floatformat:2 }}
+                            </td>
+                            <td style="padding: 1rem; color: #555;">
+                                {{ r.date|date:"M d, Y" }}
+                            </td>
+                            <td style="padding: 1rem; font-size: 0.88rem; color: #666;">
+                                {{ r.payment_method }}
+                                {% if r.tx_ref != '-' %}
+                                    <div style="font-size: 0.8rem; color: #888;">Ref: {{ r.tx_ref }}</div>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem;">
+                                {% if r.payment_status == 'Received' %}
+                                    <span class="paw-badge badge-success">Received ✓</span>
+                                {% elif r.payment_status == 'Pending' %}
+                                    <span class="paw-badge badge-warning">Pending ⏳</span>
+                                {% else %}
+                                    <span class="paw-badge badge-secondary">Failed</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem; text-align: right; white-space: nowrap;">
+                                <a href="{{ r.admin_url }}" class="paw-btn paw-btn-secondary" style="padding: 0.3rem 0.65rem; font-size: 0.82rem;">
+                                    Verify / Manage &rarr;
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="paw-card text-center" style="padding: 3rem 1.5rem;">
+                <div style="font-size: 3rem; margin-bottom: 0.5rem;">📥</div>
+                <h3 style="color: var(--navy-primary); margin-bottom: 0.5rem;">No Revenue Records Found</h3>
+                <p style="color: #666; margin-bottom: 1.5rem;">No income records matched your search or filter criteria.</p>
+                <a href="{% url 'income_list' %}" class="paw-btn paw-btn-primary">Clear Filters</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

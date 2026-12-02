@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Verify Sponsorship {{ sponsorship.sponsorship_reference }} | Admin Panel{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <a href="{% url 'admin_sponsorship_list' %}" class="back-link">&larr; Back to Sponsorships List</a>
+        <div class="pets-header-flex">
+            <div>
+                <span class="paw-badge badge-blue">Sponsorship Verification #{{ sponsorship.sponsorship_reference }}</span>
+                <h1 class="page-title">Sponsorship: {{ sponsorship.sponsorship_reference }}</h1>
+                <p class="page-subtitle">
+                    Sponsored by <strong>{{ sponsorship.display_sponsor }}</strong> for <strong>{{ sponsorship.pet.name|default:"General Shelter Care" }}</strong>
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'sponsorship_detail' sponsorship.sponsorship_id %}" target="_blank" class="paw-btn paw-btn-secondary">
+                    View Public Certificate 📄
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container" style="max-width: 680px;">
+        <div class="paw-card mb-4">
+            <h3 style="color: var(--navy-primary); font-size: 1.25rem; margin-bottom: 1rem;">
+                Payment Reconciliation & Sponsorship Status
+            </h3>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+                    <div class="form-group" style="background: var(--pastel-blue-light); padding: 0.85rem; border-radius: 8px;">
+                        <label class="form-label" for="{{ form.payment_status.id_for_label }}" style="font-weight: bold; color: var(--navy-primary);">
+                            {{ form.payment_status.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.payment_status }}
+                    </div>
+
+                    <div class="form-group" style="background: #f8fafc; padding: 0.85rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <label class="form-label" for="{{ form.status.id_for_label }}" style="font-weight: bold; color: var(--navy-primary);">
+                            {{ form.status.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.status }}
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>
+                        {{ form.amount }}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.frequency.id_for_label }}">{{ form.frequency.label }}</label>
+                        {{ form.frequency }}
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.payment_method.id_for_label }}">{{ form.payment_method.label }}</label>
+                        {{ form.payment_method }}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.transaction_reference.id_for_label }}">{{ form.transaction_reference.label }}</label>
+                        {{ form.transaction_reference }}
+                    </div>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label class="form-label" for="{{ form.admin_verification_notes.id_for_label }}">{{ form.admin_verification_notes.label }}</label>
+                    {{ form.admin_verification_notes }}
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 1.25rem;">
+                    <button type="submit" name="action" value="delete" class="paw-btn paw-btn-secondary" style="color: #c62828; border-color: #ffcdd2; background: #ffebee;" onclick="return confirm('Are you sure you want to delete this sponsorship record?');">
+                        Delete Record
+                    </button>
+
+                    <div style="display: flex; gap: 0.75rem;">
+                        <a href="{% url 'admin_sponsorship_list' %}" class="paw-btn paw-btn-secondary">
+                            Cancel
+                        </a>
+                        <button type="submit" class="paw-btn paw-btn-primary">
+                            Save Verification & Updates
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

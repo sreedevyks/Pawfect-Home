@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pet Surrender Request - Pawfect Home{% endblock %}
+
+{% block content %}
+<div class="paw-container form-page-wrapper">
+    <div class="paw-card form-container-card">
+        <div class="form-header text-center">
+            <span class="paw-badge badge-blue">Responsible Shelter Surrender 🐾</span>
+            <h1 class="page-title">Pet Surrender Request</h1>
+            <p class="page-subtitle">
+                We understand that life circumstances change. Pawfect Home provides a safe, compassionate sanctuary for pets needing a new loving family. Please share comprehensive details about your companion.
+            </p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="paw-styled-form">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- Section 1: Pet Details -->
+            <div class="form-section-divider">
+                <span class="form-section-num">1</span>
+                <h3>Pet Profile</h3>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Pet Name *</label>
+                    {{ form.pet_name }}
+                    {{ form.pet_name.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Species *</label>
+                    {{ form.species }}
+                    {{ form.species.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.breed.label }}</label>
+                    {{ form.breed }}
+                    {{ form.breed.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.age.label }} *</label>
+                    {{ form.age }}
+                    {{ form.age.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.gender.label }} *</label>
+                    {{ form.gender }}
+                    {{ form.gender.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.pet_photo.label }}</label>
+                    {{ form.pet_photo }}
+                    {{ form.pet_photo.errors }}
+                </div>
+            </div>
+
+            <!-- Section 2: Medical & Behavior -->
+            <div class="form-section-divider">
+                <span class="form-section-num">2</span>
+                <h3>Health, Vaccination, Temperament &amp; Behavior</h3>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">{{ form.vaccination_status.label }} *</label>
+                    {{ form.vaccination_status }}
+                    {{ form.vaccination_status.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.vaccines_received.label }}</label>
+                    {{ form.vaccines_received }}
+                    {{ form.vaccines_received.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.vaccination_date.label }}</label>
+                    {{ form.vaccination_date }}
+                    {{ form.vaccination_date.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.next_vaccination_due.label }}</label>
+                    {{ form.next_vaccination_due }}
+                    {{ form.next_vaccination_due.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.temperament.label }}</label>
+                    {{ form.temperament }}
+                    {{ form.temperament.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.special_care.label }}</label>
+                    {{ form.special_care }}
+                    {{ form.special_care.errors }}
+                </div>
+                <div class="form-group form-col-full">
+                    <label class="form-label">Medical History &amp; Prior Treatments</label>
+                    {{ form.medical_details }}
+                    {{ form.medical_details.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="id_surrender_vacc_certs">Vaccination Certificates (PDF / Image, Multiple)</label>
+                    <input type="file" name="vaccination_certificates" id="id_surrender_vacc_certs" class="paw-input" multiple accept=".pdf,.jpg,.jpeg,.png,.webp">
+                    <small class="field-help">Max 10 MB per file. Formats: PDF, JPG, PNG, WebP.</small>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="id_surrender_med_certs">Veterinary / Medical Health Certificates (PDF / Image, Multiple)</label>
+                    <input type="file" name="medical_certificates" id="id_surrender_med_certs" class="paw-input" multiple accept=".pdf,.jpg,.jpeg,.png,.webp">
+                    <small class="field-help">Max 10 MB per file. Formats: PDF, JPG, PNG, WebP.</small>
+                </div>
+                <div class="form-group form-col-full">
+                    <label class="form-label" for="id_surrender_other_docs">Other Health Documents (PDF / Image, Multiple)</label>
+                    <input type="file" name="other_health_documents" id="id_surrender_other_docs" class="paw-input" multiple accept=".pdf,.jpg,.jpeg,.png,.webp">
+                    <small class="field-help">Lab reports, prescriptions, or sterilization records (Max 10 MB per file).</small>
+                </div>
+            </div>
+
+            <!-- Section 3: Reason & Contact -->
+            <div class="form-section-divider">
+                <span class="form-section-num">3</span>
+                <h3>Reason for Surrender & Contact</h3>
+            </div>
+            <div class="form-grid">
+                <div class="form-group form-col-full">
+                    <label class="form-label">Reason for Surrendering *</label>
+                    {{ form.reason }}
+                    {{ form.reason.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.owner_phone.label }} *</label>
+                    {{ form.owner_phone }}
+                    {{ form.owner_phone.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.owner_address.label }} *</label>
+                    {{ form.owner_address }}
+                    {{ form.owner_address.errors }}
+                </div>
+                <div class="form-group form-col-full">
+                    <label class="form-label">{{ form.additional_notes.label }}</label>
+                    {{ form.additional_notes }}
+                    {{ form.additional_notes.errors }}
+                </div>
+            </div>
+
+            <div class="form-button-row">
+                <button type="submit" class="paw-btn paw-btn-primary">
+                    <span>📋</span> Submit Surrender Request
+                </button>
+                <a href="{% url 'home' %}" class="paw-btn paw-btn-secondary">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

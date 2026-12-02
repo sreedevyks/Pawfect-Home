@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Donations Management | Admin Control Panel{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <div class="pets-header-flex">
+            <div>
+                <span class="paw-badge badge-blue">Admin Finance Panel 💳</span>
+                <h1 class="page-title">Monetary Donations Management</h1>
+                <p class="page-subtitle">
+                    Verify incoming donor contributions, update payment statuses, and review fundraising audit trails.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.75rem;">
+                <a href="{% url 'admin_sponsorship_list' %}" class="paw-btn paw-btn-secondary">
+                    Manage Sponsorships 🐾
+                </a>
+                <a href="{% url 'admin_dashboard' %}" class="paw-btn paw-btn-secondary">
+                    Admin Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Metric Badges -->
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+            <div class="paw-card" style="padding: 1rem 1.25rem; flex: 1; min-width: 160px; text-align: center; border-left: 4px solid #2e7d32;">
+                <span style="font-size: 1.6rem; font-weight: bold; color: #2e7d32; display: block;">₹{{ total_received|floatformat:2 }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Confirmed Received</span>
+            </div>
+            <div class="paw-card" style="padding: 1rem 1.25rem; flex: 1; min-width: 160px; text-align: center; border-left: 4px solid #f57f17;">
+                <span style="font-size: 1.6rem; font-weight: bold; color: #f57f17; display: block;">₹{{ total_pending|floatformat:2 }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Pending Verification</span>
+            </div>
+            <div class="paw-card" style="padding: 1rem 1.25rem; flex: 1; min-width: 160px; text-align: center; border-left: 4px solid #c62828;">
+                <span style="font-size: 1.6rem; font-weight: bold; color: #c62828; display: block;">₹{{ total_failed|floatformat:2 }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Failed / Rejected</span>
+            </div>
+            <div class="paw-card" style="padding: 1rem 1.25rem; flex: 1; min-width: 160px; text-align: center; border-left: 4px solid var(--accent-blue);">
+                <span style="font-size: 1.6rem; font-weight: bold; color: var(--navy-primary); display: block;">{{ total_count }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Total Records</span>
+            </div>
+        </div>
+
+        <!-- Filter & Search Form -->
+        <div class="paw-card filter-card" style="margin-top: 1.5rem;">
+            <form method="GET" action="{% url 'admin_donation_list' %}" class="filter-form">
+                <div class="filter-group">
+                    <label for="q" class="filter-label">Search Donations</label>
+                    <input type="text" name="q" id="q" value="{{ search_query }}" placeholder="Ref, donor name, username, transfer ref..." class="paw-input filter-select">
+                </div>
+
+                <div class="filter-group">
+                    <label for="status" class="filter-label">Payment Status</label>
+                    <select name="status" id="status" class="paw-select filter-select">
+                        <option value="">All Statuses</option>
+                        {% for code, label in status_choices %}
+                            <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-actions" style="display: flex; gap: 0.5rem; align-items: flex-end;">
+                    <button type="submit" class="paw-btn paw-btn-primary">Filter</button>
+                    {% if status_filter or search_query %}
+                        <a href="{% url 'admin_donation_list' %}" class="paw-btn paw-btn-secondary">Reset</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container">
+        <div class="paw-card" style="padding: 0; overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="background-color: var(--pastel-blue-light); border-bottom: 2px solid var(--border-color); color: var(--navy-primary);">
+                        <th style="padding: 1rem;">Reference</th>
+                        <th style="padding: 1rem;">Donor</th>
+                        <th style="padding: 1rem;">Amount</th>
+                        <th style="padding: 1rem;">Date</th>
+                        <th style="padding: 1rem;">Purpose / Cause</th>
+                        <th style="padding: 1rem;">Method & Ref</th>
+                        <th style="padding: 1rem;">Status</th>
+                        <th style="padding: 1rem; text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for don in donations %}
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+                        <td style="padding: 1rem; font-weight: bold; color: var(--navy-primary);">
+                            {{ don.donation_reference }}
+                        </td>
+                        <td style="padding: 1rem;">
+                            <strong>{{ don.display_donor }}</strong>
+                            {% if don.donor %}
+                                <div style="font-size: 0.82rem; color: #666;">@{{ don.donor.username }}</div>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem; font-weight: bold; color: #2e7d32; font-size: 1.05rem;">
+                            ₹{{ don.amount }}
+                        </td>
+                        <td style="padding: 1rem; font-size: 0.88rem; color: #555;">
+                            {{ don.donation_date|date:"M d, Y" }}
+                        </td>
+                        <td style="padding: 1rem; font-size: 0.88rem; color: #444;">
+                            {{ don.purpose|default:"General Support" }}
+                        </td>
+                        <td style="padding: 1rem; font-size: 0.85rem; color: #555;">
+                            {{ don.payment_method }}
+                            {% if don.transaction_reference %}
+                                <div style="font-size: 0.8rem; color: #777;">Ref: {{ don.transaction_reference }}</div>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem;">
+                            {% if don.payment_status == 'Received' %}
+                                <span class="paw-badge badge-success">Received ✓</span>
+                            {% elif don.payment_status == 'Pending' %}
+                                <span class="paw-badge badge-warning">Pending ⏳</span>
+                            {% else %}
+                                <span class="paw-badge badge-secondary">Failed</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem; text-align: right;">
+                            <div style="display: inline-flex; gap: 0.4rem;">
+                                <a href="{% url 'admin_donation_edit' don.donation_id %}" class="paw-btn paw-btn-primary" style="padding: 0.3rem 0.65rem; font-size: 0.82rem;">
+                                    Verify / Edit
+                                </a>
+                                <a href="{% url 'donation_detail' don.donation_id %}" class="paw-btn paw-btn-secondary" style="padding: 0.3rem 0.65rem; font-size: 0.82rem;">
+                                    Receipt
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" style="padding: 2.5rem; text-align: center; color: #777;">
+                            No donation records found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

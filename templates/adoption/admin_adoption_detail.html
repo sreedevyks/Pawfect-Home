@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Review Application #{{ app.application_id }} - Pawfect Home Admin{% endblock %}
+
+{% block content %}
+<div class="paw-container pet-detail-wrapper">
+    <nav class="detail-breadcrumb">
+        <a href="{% url 'home' %}">Home</a> &gt;
+        <a href="{% url 'admin_adoption_list' %}">Adoption Management</a> &gt;
+        <span>Review Application #{{ app.application_id }}</span>
+    </nav>
+
+    <div class="admin-review-layout">
+        <!-- Main Application Dossier -->
+        <div class="admin-review-main">
+            <div class="paw-card detail-card">
+                <div class="detail-header">
+                    <div>
+                        <span class="paw-badge badge-blue">Application Dossier #{{ app.application_id }}</span>
+                        <h1 class="detail-name mt-1">{{ app.pet.name }}</h1>
+                        <p class="detail-subtitle">Applicant: {{ app.adopter.first_name }} {{ app.adopter.last_name }} (@{{ app.adopter.username }})</p>
+                    </div>
+                    <div>
+                        {% if app.status == 'Approved' %}
+                            <span class="paw-badge badge-mint detail-status-badge">{{ app.status }}</span>
+                        {% elif app.status == 'Under review' %}
+                            <span class="paw-badge badge-blue detail-status-badge">{{ app.status }}</span>
+                        {% elif app.status == 'Completed' %}
+                            <span class="paw-badge badge-lavender detail-status-badge">Adopted</span>
+                        {% elif app.status == 'Rejected' %}
+                            <span class="paw-badge badge-pink detail-status-badge">{{ app.status }}</span>
+                        {% else %}
+                            <span class="paw-badge badge-cream detail-status-badge">{{ app.status }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Pet Overview Row -->
+                <div class="pet-app-preview-card mb-3">
+                    <div class="pet-app-thumb">
+                        {% with app.pet.photos.first as photo %}
+                            {% if photo and photo.image %}
+                                <img src="{{ photo.image.url }}" alt="{{ app.pet.name }}" class="app-thumb-img">
+                            {% else %}
+                                <div class="app-thumb-placeholder">🐾</div>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                    <div class="pet-app-details">
+                        <h3><a href="{% url 'pet_detail' app.pet.pet_id %}">{{ app.pet.name }}</a></h3>
+                        <p>{{ app.pet.species }} &bull; {{ app.pet.breed|default:"Mixed" }} &bull; Age: {{ app.pet.age }} yrs &bull; Gender: {{ app.pet.gender }}</p>
+                        <p>Current Pet Status: <strong>{{ app.pet.status }}</strong> &bull; Care Contribution Fee: <strong>₹{{ app.pet.adoption_fee }}</strong></p>
+                    </div>
+                </div>
+
+                <!-- Applicant Questionnaire Breakdown -->
+                <div class="detail-section">
+                    <h3 class="section-heading">Reason for Seeking Adoption</h3>
+                    <p class="description-text">{{ app.reason|linebreaks }}</p>
+                </div>
+
+                <div class="detail-section">
+                    <h3 class="section-heading">Living Environment, Accommodation & Lifestyle</h3>
+                    <div class="environment-display-box">
+                        {{ app.living_environment|linebreaks }}
+                    </div>
+                </div>
+
+                <!-- Completed Adoption Summary OR Finalize Adoption CTA -->
+                {% if is_adoption_completed %}
+                <div class="completed-adoption-banner">
+                    <h4>🏡 Adoption Successfully Completed!</h4>
+                    <p>
+                        This pet has found a loving home. The adoption handover has been finalized.
+                    </p>
+                    <div class="completed-summary-grid">
+                        <div class="completed-summary-item">
+                            <span>Application Status</span>
+                            <strong>{{ app.status }} (Adopted)</strong>
+                        </div>
+                        <div class="completed-summary-item">
+                            <span>Adopted Pet</span>
+                            <strong>{{ app.pet.name }}</strong>
+                        </div>
+                        <div class="completed-summary-item">
+                            <span>Adopter</span>
+                            <strong>{{ app.adopter.get_full_name|default:app.adopter.username }}</strong>
+                        </div>
+                        <div class="completed-summary-item">
+                            <span>Application Reference</span>
+                            <strong>#{{ app.application_id }}</strong>
+                        </div>
+                        <div class="completed-summary-item">
+                            <span>Application Date</span>
+                            <strong>{{ app.application_date|date:"M d, Y" }}</strong>
+                        </div>
+                        {% if payment_record %}
+                        <div class="completed-summary-item">
+                            <span>Recorded Fee (INR)</span>
+                            <strong>₹{{ payment_record.amount|floatformat:2 }} ({{ payment_record.payment_status }})</strong>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% elif app.status == 'Approved' and app.pet.status != 'Adopted' %}
+                <div class="finalize-adoption-banner">
+                    <div>
+                        <h4>🎉 Application Approved</h4>
+                        <p>All checks have cleared. When the adopter arrives for physical handover, finalize the adoption to mark {{ app.pet.name }} as officially <strong>Adopted</strong>.</p>
+                    </div>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="finalize_adoption">
+                        <button type="submit" class="paw-btn paw-btn-primary" onclick="return confirm('Finalize adoption and mark pet as Adopted?');">
+                            Finalize Adoption Handover
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar: Completed Summary (Read-Only) OR Active Review & Payment Tools -->
+        <div class="admin-review-sidebar">
+            {% if is_adoption_completed %}
+            <div class="paw-card admin-tool-card mb-3" style="border-top: 4px solid #2E7D32;">
+                <h3 class="sidebar-tool-title">✅ Adoption Handover Finalized</h3>
+                <p class="text-secondary small-text mb-2">
+                    Review decision and payment controls are locked because this adoption has been completed and <strong>{{ app.pet.name }}</strong> is marked as <strong>Adopted</strong>.
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem;">
+                    <a href="{% url 'pet_detail' app.pet.pet_id %}" class="paw-btn paw-btn-secondary w-100">
+                        View {{ app.pet.name }}'s Profile
+                    </a>
+                    <a href="{% url 'admin_follow_up_list' %}" class="paw-btn paw-btn-primary w-100">
+                        Manage Adoption Follow-ups
+                    </a>
+                </div>
+            </div>
+
+            <!-- Read-Only Payment Summary -->
+            <div class="paw-card admin-tool-card">
+                <h3 class="sidebar-tool-title">💳 Recorded Payment Summary</h3>
+                {% if payment_record %}
+                    <div class="readonly-payment-row">
+                        <span class="text-secondary">Amount Paid</span>
+                        <strong>₹{{ payment_record.amount|floatformat:2 }}</strong>
+                    </div>
+                    <div class="readonly-payment-row">
+                        <span class="text-secondary">Payment Status</span>
+                        <span class="paw-badge {% if payment_record.payment_status == 'Received' %}badge-mint{% else %}badge-cream{% endif %}" style="font-size: 0.78rem; padding: 0.2rem 0.65rem;">
+                            {{ payment_record.payment_status }}
+                        </span>
+                    </div>
+                    <div class="readonly-payment-row">
+                        <span class="text-secondary">Payment Method</span>
+                        <strong>{{ payment_record.payment_method }}</strong>
+                    </div>
+                    <div class="readonly-payment-row">
+                        <span class="text-secondary">Payment Date</span>
+                        <strong>{{ payment_record.payment_date|date:"M d, Y" }}</strong>
+                    </div>
+                    {% if payment_record.transaction_reference %}
+                    <div class="readonly-payment-row">
+                        <span class="text-secondary">Receipt / Reference</span>
+                        <strong>{{ payment_record.transaction_reference }}</strong>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <p class="text-secondary small-text">
+                        No payment record was logged for this application prior to handover.
+                    </p>
+                {% endif %}
+            </div>
+            {% else %}
+            <!-- Review Decision Form -->
+            <div class="paw-card admin-tool-card mb-3">
+                <h3 class="sidebar-tool-title">⚖️ Application Review Decision</h3>
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="review">
+
+                    <div class="form-group mb-2">
+                        <label class="form-label">Update Status *</label>
+                        {{ review_form.status }}
+                        {{ review_form.status.errors }}
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label class="form-label">Review / Rejection Notes</label>
+                        {{ review_form.review_notes }}
+                        {{ review_form.review_notes.errors }}
+                    </div>
+
+                    <div class="form-check-group mb-3">
+                        {{ review_form.update_pet_status }}
+                        <label for="{{ review_form.update_pet_status.id_for_label }}" class="check-label">
+                            Sync Pet status with decision
+                        </label>
+                    </div>
+
+                    <button type="submit" class="paw-btn paw-btn-primary w-100">
+                        Update Decision
+                    </button>
+                </form>
+            </div>
+
+            <!-- Adoption Fee Payment Record -->
+            <div class="paw-card admin-tool-card">
+                <h3 class="sidebar-tool-title">💳 Adoption Care Fee Record</h3>
+                <p class="text-secondary small-text mb-2">
+                    Record receipt of the adoption care contribution (standard fee: ₹{{ app.pet.adoption_fee }}).
+                </p>
+
+                <form method="POST" action="{% url 'admin_record_payment' app.application_id %}">
+                    {% csrf_token %}
+
+                    <div class="form-group mb-2">
+                        <label class="form-label">Amount (₹) *</label>
+                        {{ payment_form.amount }}
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label class="form-label">Payment Method *</label>
+                        {{ payment_form.payment_method }}
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label class="form-label">Payment Status *</label>
+                        {{ payment_form.payment_status }}
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label class="form-label">Reference / Receipt Number</label>
+                        {{ payment_form.transaction_reference }}
+                    </div>
+
+                    <button type="submit" class="paw-btn paw-btn-secondary w-100">
+                        {% if payment_record %}Update Payment Record{% else %}Record Adoption Payment{% endif %}
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

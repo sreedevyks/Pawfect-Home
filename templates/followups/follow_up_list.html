@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Adoption Follow-ups | Pawfect Home Admin{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <a href="{% url 'admin_dashboard' %}" class="back-link">&larr; Back to Admin Dashboard</a>
+        <div class="paw-badge badge-blue">Post-Adoption Welfare 🩺</div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 class="page-title">Adoption Follow-up Management</h1>
+                <p class="page-subtitle">
+                    Schedule, monitor, and record outcomes for post-adoption veterinary checks and home adjustment reviews.
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'admin_follow_up_create' %}" class="paw-btn paw-btn-primary">
+                    ➕ Schedule New Follow-up
+                </a>
+            </div>
+        </div>
+
+        <!-- 5 Summary KPI Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+            <div class="paw-card" style="padding: 1rem; text-align: center; border-left: 4px solid var(--navy-primary);">
+                <span style="font-size: 1.6rem; font-weight: bold; color: var(--navy-primary); display: block;">{{ total_count }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Total Follow-ups</span>
+            </div>
+            <div class="paw-card" style="padding: 1rem; text-align: center; border-left: 4px solid var(--accent-blue);">
+                <span style="font-size: 1.6rem; font-weight: bold; color: var(--accent-blue); display: block;">{{ upcoming_count }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Upcoming Scheduled</span>
+            </div>
+            <div class="paw-card" style="padding: 1rem; text-align: center; border-left: 4px solid #f57f17;">
+                <span style="font-size: 1.6rem; font-weight: bold; color: #f57f17; display: block;">{{ due_today_count }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Due Today</span>
+            </div>
+            <div class="paw-card" style="padding: 1rem; text-align: center; border-left: 4px solid #c62828;">
+                <span style="font-size: 1.6rem; font-weight: bold; color: #c62828; display: block;">{{ overdue_count }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Overdue Follow-ups</span>
+            </div>
+            <div class="paw-card" style="padding: 1rem; text-align: center; border-left: 4px solid #2e7d32;">
+                <span style="font-size: 1.6rem; font-weight: bold; color: #2e7d32; display: block;">{{ completed_count }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Completed</span>
+            </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="paw-card filter-card" style="margin-top: 1.5rem;">
+            <form method="GET" action="{% url 'admin_follow_up_list' %}" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+                <div style="flex: 1; min-width: 200px;">
+                    <label class="form-label" style="font-size: 0.85rem; margin-bottom: 0.25rem;">Search Pet, Adopter, or Notes</label>
+                    <input type="text" name="q" value="{{ search_query }}" placeholder="e.g. Milo, Naina, Vaccination..." class="paw-input" style="padding: 0.4rem 0.75rem;">
+                </div>
+
+                <div style="min-width: 160px;">
+                    <label class="form-label" style="font-size: 0.85rem; margin-bottom: 0.25rem;">Filter by Status</label>
+                    <select name="status" class="paw-select" style="padding: 0.4rem 0.75rem;">
+                        <option value="">All Statuses</option>
+                        <option value="Scheduled" {% if status_filter == 'Scheduled' %}selected{% endif %}>Scheduled</option>
+                        <option value="Overdue" {% if status_filter == 'Overdue' %}selected{% endif %}>⚠️ Overdue</option>
+                        <option value="Completed" {% if status_filter == 'Completed' %}selected{% endif %}>Completed</option>
+                        <option value="Cancelled" {% if status_filter == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                    </select>
+                </div>
+
+                <div style="min-width: 150px;">
+                    <label class="form-label" style="font-size: 0.85rem; margin-bottom: 0.25rem;">Timeline Filter</label>
+                    <select name="date_filter" class="paw-select" style="padding: 0.4rem 0.75rem;">
+                        <option value="">All Dates</option>
+                        <option value="today" {% if date_filter == 'today' %}selected{% endif %}>Due Today</option>
+                        <option value="upcoming" {% if date_filter == 'upcoming' %}selected{% endif %}>Upcoming Future</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; gap: 0.5rem;">
+                    <button type="submit" class="paw-btn paw-btn-primary" style="padding: 0.45rem 1rem;">Filter</button>
+                    {% if status_filter or search_query or date_filter %}
+                        <a href="{% url 'admin_follow_up_list' %}" class="paw-btn paw-btn-secondary" style="padding: 0.45rem 1rem;">Clear</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container">
+        {% if follow_ups %}
+            <div class="paw-card" style="padding: 0; overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem;">
+                    <thead>
+                        <tr style="background: var(--pastel-blue-light); border-bottom: 2px solid var(--border-color); color: var(--navy-primary);">
+                            <th style="padding: 1rem;">Pet & Image</th>
+                            <th style="padding: 1rem;">Adopter Details</th>
+                            <th style="padding: 1rem;">Follow-up Date</th>
+                            <th style="padding: 1rem;">Health Status</th>
+                            <th style="padding: 1rem;">Lifecycle Status</th>
+                            <th style="padding: 1rem;">Goals / Outcome</th>
+                            <th style="padding: 1rem; text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fu in follow_ups %}
+                        <tr style="border-bottom: 1px solid var(--border-color); {% if fu.is_overdue %}background: #fff8f8;{% endif %}">
+                            <td style="padding: 1rem;">
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <div style="width: 48px; height: 48px; border-radius: 50%; overflow: hidden; background: #eee; flex-shrink: 0;">
+                                        {% with fu.pet.photos.first as fphoto %}
+                                            {% if fphoto and fphoto.image %}
+                                                <img src="{{ fphoto.image.url }}" alt="{{ fu.pet.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                            {% else %}
+                                                <span style="font-size: 1.5rem; display: flex; align-items: center; justify-content: center; height: 100%;">🐾</span>
+                                            {% endif %}
+                                        {% endwith %}
+                                    </div>
+                                    <div>
+                                        <a href="{% url 'pet_detail' fu.pet.pet_id %}" style="font-weight: bold; color: var(--navy-primary); text-decoration: none;">
+                                            {{ fu.pet.name }}
+                                        </a>
+                                        <div style="font-size: 0.8rem; color: #666;">{{ fu.pet.species }} &bull; {{ fu.pet.breed }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="padding: 1rem;">
+                                <strong>{{ fu.application.adopter.get_full_name|default:fu.application.adopter.username }}</strong>
+                                <div style="font-size: 0.8rem; color: #666;">App #{{ fu.application.application_id }}</div>
+                            </td>
+                            <td style="padding: 1rem; white-space: nowrap;">
+                                <strong>{{ fu.followup_date|date:"M d, Y" }}</strong>
+                                {% if fu.is_overdue %}
+                                    <div style="color: #c62828; font-size: 0.8rem; font-weight: bold;">⚠️ Overdue!</div>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem;">
+                                {% if fu.health_status == 'Healthy' %}
+                                    <span class="paw-badge badge-mint">Healthy</span>
+                                {% elif fu.health_status == 'Minor Issue' %}
+                                    <span class="paw-badge badge-warning">Minor Issue</span>
+                                {% else %}
+                                    <span class="paw-badge badge-pink">Critical Care</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem;">
+                                {% if fu.status == 'Completed' %}
+                                    <span class="paw-badge badge-success">Completed ✓</span>
+                                {% elif fu.status == 'Scheduled' %}
+                                    {% if fu.is_overdue %}
+                                        <span class="paw-badge badge-danger">Overdue ⚠️</span>
+                                    {% else %}
+                                        <span class="paw-badge badge-blue">Scheduled 📅</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="paw-badge badge-secondary">{{ fu.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem; font-size: 0.85rem; color: #555; max-width: 250px;">
+                                {% if fu.outcome %}
+                                    <strong>Outcome:</strong> {{ fu.outcome|truncatewords:8 }}
+                                {% else %}
+                                    {{ fu.notes|truncatewords:8 }}
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem; text-align: right; white-space: nowrap;">
+                                <a href="{% url 'admin_follow_up_detail' fu.followup_id %}" class="paw-btn paw-btn-secondary" style="padding: 0.3rem 0.65rem; font-size: 0.82rem;">
+                                    Review / Update &rarr;
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="paw-card text-center" style="padding: 3rem 1.5rem;">
+                <div style="font-size: 3rem; margin-bottom: 0.5rem;">🩺</div>
+                <h3 style="color: var(--navy-primary); margin-bottom: 0.5rem;">No Follow-ups Found</h3>
+                <p style="color: #666; margin-bottom: 1.5rem;">No follow-up records currently match your criteria.</p>
+                <a href="{% url 'admin_follow_up_create' %}" class="paw-btn paw-btn-primary">Schedule First Follow-up</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

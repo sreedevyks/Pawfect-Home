@@ -1,0 +1,350 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Financial Dashboard | Pawfect Home Admin{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <div class="paw-badge badge-blue">Admin Finance & Treasury 💼</div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 class="page-title">Shelter Financial Dashboard</h1>
+                <p class="page-subtitle">
+                    Comprehensive overview of actual received revenues, operational expenditures, and available treasury balance.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="{% url 'expense_create' %}" class="paw-btn paw-btn-primary">
+                    ➕ Record Expense
+                </a>
+                <a href="{% url 'expense_list' %}" class="paw-btn paw-btn-secondary">
+                    📋 Expenses
+                </a>
+                <a href="{% url 'income_list' %}" class="paw-btn paw-btn-secondary">
+                    📥 Income Records
+                </a>
+                <a href="{% url 'financial_reports' %}" class="paw-btn paw-btn-secondary">
+                    📊 Reports
+                </a>
+            </div>
+        </div>
+
+        <!-- Date Range Filter Selector -->
+        <div class="paw-card filter-card" style="margin-top: 1.5rem; background: #ffffff; border-radius: 10px;">
+            <form method="GET" action="{% url 'finance_dashboard' %}" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                <div style="font-weight: bold; color: var(--navy-primary); font-size: 0.95rem;">
+                    📅 Reporting Period:
+                </div>
+                <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                    <a href="?period=all" class="paw-btn {% if active_period == 'all' %}paw-btn-primary{% else %}paw-btn-secondary{% endif %}" style="padding: 0.35rem 0.75rem; font-size: 0.85rem;">All Time</a>
+                    <a href="?period=this_month" class="paw-btn {% if active_period == 'this_month' %}paw-btn-primary{% else %}paw-btn-secondary{% endif %}" style="padding: 0.35rem 0.75rem; font-size: 0.85rem;">This Month</a>
+                    <a href="?period=previous_month" class="paw-btn {% if active_period == 'previous_month' %}paw-btn-primary{% else %}paw-btn-secondary{% endif %}" style="padding: 0.35rem 0.75rem; font-size: 0.85rem;">Previous Month</a>
+                    <a href="?period=this_year" class="paw-btn {% if active_period == 'this_year' %}paw-btn-primary{% else %}paw-btn-secondary{% endif %}" style="padding: 0.35rem 0.75rem; font-size: 0.85rem;">This Year</a>
+                </div>
+
+                <div style="display: flex; gap: 0.5rem; align-items: center; margin-left: auto; flex-wrap: wrap;">
+                    <input type="hidden" name="period" value="custom">
+                    <span style="font-size: 0.85rem; color: #666;">From:</span>
+                    <input type="date" name="start_date" value="{{ start_date_str }}" class="paw-input" style="padding: 0.3rem 0.6rem; font-size: 0.85rem; width: auto;">
+                    <span style="font-size: 0.85rem; color: #666;">To:</span>
+                    <input type="date" name="end_date" value="{{ end_date_str }}" class="paw-input" style="padding: 0.3rem 0.6rem; font-size: 0.85rem; width: auto;">
+                    <button type="submit" class="paw-btn paw-btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.85rem;">Apply Range</button>
+                    {% if active_period == 'custom' or start_date_str or end_date_str %}
+                        <a href="{% url 'finance_dashboard' %}" class="paw-btn paw-btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.85rem;">Reset</a>
+                    {% endif %}
+                </div>
+            </form>
+            {% if date_error %}
+                <div style="color: #c62828; font-size: 0.85rem; margin-top: 0.5rem; font-weight: 500;">
+                    ⚠️ {{ date_error }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container">
+
+        <!-- Banner showing active period context -->
+        <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+            <h2 style="font-size: 1.25rem; color: var(--navy-primary); margin: 0;">
+                Treasury Performance: <span style="color: var(--accent-blue);">{{ period_label }}</span>
+            </h2>
+            <span style="font-size: 0.85rem; color: #666;">
+                Amounts calculated in <strong>Indian Rupees (₹)</strong> &bull; Only confirmed Received payments included.
+            </span>
+        </div>
+
+        <!-- 6 Main Summary Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+            
+            <!-- 1. Total Received Income -->
+            <div class="paw-card" style="padding: 1.25rem; border-left: 5px solid #2e7d32; position: relative;">
+                <span style="font-size: 0.82rem; color: #666; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold; display: block; margin-bottom: 0.35rem;">
+                    1. Total Received Income
+                </span>
+                <span style="font-size: 1.8rem; font-weight: 800; color: #2e7d32; display: block;">
+                    ₹{{ period_income|floatformat:2 }}
+                </span>
+                <span style="font-size: 0.82rem; color: #555; margin-top: 0.4rem; display: block;">
+                    {{ period_income_count }} confirmed transaction{{ period_income_count|pluralize }}
+                </span>
+            </div>
+
+            <!-- 2. Total Expenses -->
+            <div class="paw-card" style="padding: 1.25rem; border-left: 5px solid #c62828; position: relative;">
+                <span style="font-size: 0.82rem; color: #666; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold; display: block; margin-bottom: 0.35rem;">
+                    2. Total Expenses
+                </span>
+                <span style="font-size: 1.8rem; font-weight: 800; color: #c62828; display: block;">
+                    ₹{{ period_expenses|floatformat:2 }}
+                </span>
+                <span style="font-size: 0.82rem; color: #555; margin-top: 0.4rem; display: block;">
+                    {{ period_expenses_count }} recorded expense{{ period_expenses_count|pluralize }}
+                </span>
+            </div>
+
+            <!-- 3. Available Balance -->
+            <div class="paw-card" style="padding: 1.25rem; border-left: 5px solid {% if period_balance >= 0 %}#1565c0{% else %}#d32f2f{% endif %}; background: {% if period_balance >= 0 %}#f0f7ff{% else %}#fff5f5{% endif %};">
+                <span style="font-size: 0.82rem; color: #666; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold; display: block; margin-bottom: 0.35rem;">
+                    3. Available Net Balance
+                </span>
+                <span style="font-size: 1.8rem; font-weight: 800; color: {% if period_balance >= 0 %}#1565c0{% else %}#d32f2f{% endif %}; display: block;">
+                    ₹{{ period_balance|floatformat:2 }}
+                </span>
+                <span style="font-size: 0.82rem; color: #555; margin-top: 0.4rem; display: block;">
+                    Net surplus for period
+                </span>
+            </div>
+
+            <!-- 4. Total Donations Received -->
+            <div class="paw-card" style="padding: 1.25rem; border-left: 5px solid #00897b;">
+                <span style="font-size: 0.82rem; color: #666; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold; display: block; margin-bottom: 0.35rem;">
+                    4. Received Donations
+                </span>
+                <span style="font-size: 1.6rem; font-weight: 700; color: #00897b; display: block;">
+                    ₹{{ period_donations|floatformat:2 }}
+                </span>
+                <span style="font-size: 0.82rem; color: #555; margin-top: 0.4rem; display: block;">
+                    Monetary donor contributions
+                </span>
+            </div>
+
+            <!-- 5. Total Sponsorships Received -->
+            <div class="paw-card" style="padding: 1.25rem; border-left: 5px solid #8e24aa;">
+                <span style="font-size: 0.82rem; color: #666; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold; display: block; margin-bottom: 0.35rem;">
+                    5. Received Sponsorships
+                </span>
+                <span style="font-size: 1.6rem; font-weight: 700; color: #8e24aa; display: block;">
+                    ₹{{ period_sponsorships|floatformat:2 }}
+                </span>
+                <span style="font-size: 0.82rem; color: #555; margin-top: 0.4rem; display: block;">
+                    Animal care sponsorship funds
+                </span>
+            </div>
+
+            <!-- 6. Total Adoption Payments Received -->
+            <div class="paw-card" style="padding: 1.25rem; border-left: 5px solid #ef6c00;">
+                <span style="font-size: 0.82rem; color: #666; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold; display: block; margin-bottom: 0.35rem;">
+                    6. Received Adoption Fees
+                </span>
+                <span style="font-size: 1.6rem; font-weight: 700; color: #ef6c00; display: block;">
+                    ₹{{ period_adoptions|floatformat:2 }}
+                </span>
+                <span style="font-size: 0.82rem; color: #555; margin-top: 0.4rem; display: block;">
+                    Care contribution fees
+                </span>
+            </div>
+
+        </div>
+
+        <!-- Secondary Highlights: This Month & All-Time Comparison -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem;">
+            
+            <!-- This Month Summary -->
+            <div class="paw-card" style="padding: 1.5rem;">
+                <h3 style="color: var(--navy-primary); font-size: 1.15rem; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>📅</span> Current Month Progress
+                </h3>
+                <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+                    <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.5rem;">
+                        <span style="color: #666;">This Month's Received Income:</span>
+                        <strong style="color: #2e7d32;">₹{{ this_month_income|floatformat:2 }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.5rem;">
+                        <span style="color: #666;">This Month's Recorded Expenses:</span>
+                        <strong style="color: #c62828;">₹{{ this_month_expenses|floatformat:2 }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding-top: 0.25rem;">
+                        <span style="font-weight: bold; color: var(--navy-primary);">This Month's Net Balance:</span>
+                        <strong style="color: {% if this_month_balance >= 0 %}#1565c0{% else %}#d32f2f{% endif %}; font-size: 1.1rem;">
+                            ₹{{ this_month_balance|floatformat:2 }}
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All-Time Treasury Position -->
+            <div class="paw-card" style="padding: 1.5rem;">
+                <h3 style="color: var(--navy-primary); font-size: 1.15rem; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>🏛️</span> Cumulative All-Time Position
+                </h3>
+                <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+                    <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.5rem;">
+                        <span style="color: #666;">All-Time Received Income:</span>
+                        <strong style="color: #2e7d32;">₹{{ all_time_income|floatformat:2 }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.5rem;">
+                        <span style="color: #666;">All-Time Operational Expenses:</span>
+                        <strong style="color: #c62828;">₹{{ all_time_expenses|floatformat:2 }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding-top: 0.25rem;">
+                        <span style="font-weight: bold; color: var(--navy-primary);">All-Time Available Balance:</span>
+                        <strong style="color: {% if all_time_balance >= 0 %}#1565c0{% else %}#d32f2f{% endif %}; font-size: 1.1rem;">
+                            ₹{{ all_time_balance|floatformat:2 }}
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Monthly Trends Chart & Category Distribution -->
+        <div style="display: grid; grid-template-columns: 2fr 1.2fr; gap: 1.5rem; margin-bottom: 2.5rem;" class="trend-grid">
+            
+            <!-- Left: Income vs Expense Trend -->
+            <div class="paw-card" style="padding: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                    <h3 style="color: var(--navy-primary); font-size: 1.15rem; margin: 0;">
+                        📈 Income vs Expenses (Last 6 Months)
+                    </h3>
+                    <span style="font-size: 0.82rem; color: #777;">Values in INR (₹)</span>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 1.15rem;">
+                    {% for m in months_trend %}
+                    <div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.35rem;">
+                            <span style="font-weight: bold; color: var(--navy-primary);">{{ m.month }}</span>
+                            <span>
+                                <span style="color: #2e7d32; font-weight: bold;">₹{{ m.income|floatformat:2 }}</span>
+                                <span style="color: #999;">vs</span>
+                                <span style="color: #c62828; font-weight: bold;">₹{{ m.expenses|floatformat:2 }}</span>
+                            </span>
+                        </div>
+                        <!-- Mini visual bar comparison -->
+                        <div style="height: 10px; background: #e0e0e0; border-radius: 5px; overflow: hidden; display: flex;">
+                            {% if m.income > 0 or m.expenses > 0 %}
+                                <div style="width: {% widthratio m.income m.income|add:m.expenses 100 %}%; background: #4caf50;" title="Income: ₹{{ m.income }}"></div>
+                                <div style="width: {% widthratio m.expenses m.income|add:m.expenses 100 %}%; background: #ef5350;" title="Expenses: ₹{{ m.expenses }}"></div>
+                            {% else %}
+                                <div style="width: 100%; background: #eeeeee;"></div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div style="margin-top: 1rem; display: flex; gap: 1.5rem; justify-content: center; font-size: 0.82rem;">
+                    <span style="display: flex; align-items: center; gap: 0.4rem;"><span style="display: inline-block; width: 12px; height: 12px; background: #4caf50; border-radius: 2px;"></span> Received Income</span>
+                    <span style="display: flex; align-items: center; gap: 0.4rem;"><span style="display: inline-block; width: 12px; height: 12px; background: #ef5350; border-radius: 2px;"></span> Expenses</span>
+                </div>
+            </div>
+
+            <!-- Right: Category Expense Distribution -->
+            <div class="paw-card" style="padding: 1.5rem;">
+                <h3 style="color: var(--navy-primary); font-size: 1.15rem; margin-top: 0; margin-bottom: 1.25rem;">
+                    🏷️ Expense by Category
+                </h3>
+
+                {% if category_summary %}
+                    <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+                        {% for cat in category_summary %}
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem;">
+                                <span style="font-weight: 500; color: #333;">{{ cat.category }}</span>
+                                <span style="font-weight: bold; color: #c62828;">₹{{ cat.total_amount|floatformat:2 }} ({{ cat.percentage }}%)</span>
+                            </div>
+                            <div style="height: 8px; background: #f0f0f0; border-radius: 4px; overflow: hidden;">
+                                <div style="width: {{ cat.percentage }}%; height: 100%; background: var(--accent-blue); border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div style="text-align: center; color: #888; padding: 2rem 0;">
+                        <span>📋</span>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem;">No expense records in this reporting period.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <!-- Recent Operational Expenses Feed -->
+        <div class="paw-card" style="padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3 style="color: var(--navy-primary); font-size: 1.15rem; margin: 0;">
+                    🧾 Recent Operational Expenses
+                </h3>
+                <a href="{% url 'expense_list' %}" class="paw-btn paw-btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;">
+                    View All Expenses &rarr;
+                </a>
+            </div>
+
+            {% if recent_expenses %}
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem;">
+                        <thead>
+                            <tr style="background: var(--pastel-blue-light); border-bottom: 2px solid var(--border-color); color: var(--navy-primary);">
+                                <th style="padding: 0.75rem 1rem;">Title</th>
+                                <th style="padding: 0.75rem 1rem;">Category</th>
+                                <th style="padding: 0.75rem 1rem;">Amount</th>
+                                <th style="padding: 0.75rem 1rem;">Date</th>
+                                <th style="padding: 0.75rem 1rem;">Receipt</th>
+                                <th style="padding: 0.75rem 1rem; text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for exp in recent_expenses %}
+                            <tr style="border-bottom: 1px solid var(--border-color);">
+                                <td style="padding: 0.75rem 1rem; font-weight: bold; color: var(--navy-primary);">
+                                    {{ exp.title }}
+                                </td>
+                                <td style="padding: 0.75rem 1rem;">
+                                    <span class="paw-badge badge-blue">{{ exp.category }}</span>
+                                </td>
+                                <td style="padding: 0.75rem 1rem; font-weight: bold; color: #c62828;">
+                                    ₹{{ exp.amount|floatformat:2 }}
+                                </td>
+                                <td style="padding: 0.75rem 1rem; color: #555;">
+                                    {{ exp.expense_date|date:"M d, Y" }}
+                                </td>
+                                <td style="padding: 0.75rem 1rem;">
+                                    {% if exp.receipt_document %}
+                                        <a href="{{ exp.receipt_document.url }}" target="_blank" style="color: var(--accent-blue); text-decoration: none; font-weight: bold;">
+                                            📎 View Doc
+                                        </a>
+                                    {% else %}
+                                        <span style="color: #999;">None</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 0.75rem 1rem; text-align: right;">
+                                    <a href="{% url 'expense_detail' exp.expense_id %}" class="paw-btn paw-btn-secondary" style="padding: 0.25rem 0.55rem; font-size: 0.8rem;">
+                                        Details &rarr;
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p style="color: #777; text-align: center; margin: 1.5rem 0;">No expenses recorded yet.</p>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+{% endblock %}

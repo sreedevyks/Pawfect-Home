@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pet Owner Dashboard | Pawfect Home{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <div class="pets-header-flex">
+            <div>
+                <span class="paw-badge badge-cream">Pet Owner Hub 🐾</span>
+                <h1 class="page-title">Welcome, {{ request.user.first_name|default:request.user.username }}!</h1>
+                <p class="page-subtitle">
+                    Manage your pet surrender requests, track adoption applications, and review your donations and sponsorships.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+                <a href="{% url 'surrender_pet' %}" class="paw-btn paw-btn-primary">
+                    <span>📋</span> Submit Surrender Request
+                </a>
+                <a href="{% url 'pet_list' %}" class="paw-btn paw-btn-secondary">
+                    <span>🐾</span> Browse Available Pets
+                </a>
+                <a href="{% url 'donate' %}" class="paw-btn paw-btn-secondary">
+                    <span>💖</span> Donate
+                </a>
+            </div>
+        </div>
+
+        <!-- Summary Metrics -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+            <div class="paw-card" style="padding: 1.1rem 1.25rem; border-left: 4px solid #00897b;">
+                <span style="font-size: 1.7rem; font-weight: 800; color: #00897b; display: block;">{{ surrenders_count }}</span>
+                <span style="font-size: 0.88rem; color: var(--text-secondary);">Surrender Requests</span>
+            </div>
+            <div class="paw-card" style="padding: 1.1rem 1.25rem; border-left: 4px solid var(--accent-blue);">
+                <span style="font-size: 1.7rem; font-weight: 800; color: var(--navy-primary); display: block;">{{ apps_count }}</span>
+                <span style="font-size: 0.88rem; color: var(--text-secondary);">Adoption Applications</span>
+            </div>
+            <div class="paw-card" style="padding: 1.1rem 1.25rem; border-left: 4px solid #2e7d32;">
+                <span style="font-size: 1.7rem; font-weight: 800; color: #2e7d32; display: block;">{{ donations_count }}</span>
+                <span style="font-size: 0.88rem; color: var(--text-secondary);">Monetary Donations</span>
+            </div>
+            <div class="paw-card" style="padding: 1.1rem 1.25rem; border-left: 4px solid #8e24aa;">
+                <span style="font-size: 1.7rem; font-weight: 800; color: #8e24aa; display: block;">{{ sponsorships_count }}</span>
+                <span style="font-size: 0.88rem; color: var(--text-secondary);">Animal Sponsorships</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container">
+
+        <!-- 1. MY SURRENDER REQUESTS -->
+        <div class="mb-5">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+                <h2 style="font-size: 1.35rem; color: var(--navy-primary); margin: 0;">📋 My Surrender Requests</h2>
+                <div style="display: flex; gap: 0.5rem;">
+                    <a href="{% url 'surrender_pet' %}" class="paw-btn paw-btn-primary btn-sm">+ New Surrender Request</a>
+                    <a href="{% url 'my_requests' %}" class="paw-btn paw-btn-secondary btn-sm">View All &rarr;</a>
+                </div>
+            </div>
+
+            {% if surrenders %}
+                <div class="paw-card" style="padding: 0; overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                        <thead>
+                            <tr style="background: var(--pastel-blue-light); border-bottom: 2px solid var(--border-color); color: var(--navy-primary);">
+                                <th style="padding: 0.85rem 1rem;">Reference</th>
+                                <th style="padding: 0.85rem 1rem;">Pet Name</th>
+                                <th style="padding: 0.85rem 1rem;">Species</th>
+                                <th style="padding: 0.85rem 1rem;">Submitted On</th>
+                                <th style="padding: 0.85rem 1rem;">Status</th>
+                                <th style="padding: 0.85rem 1rem; text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in surrenders|slice:":5" %}
+                            <tr style="border-bottom: 1px solid var(--border-color);">
+                                <td style="padding: 0.85rem 1rem; font-weight: 700; color: var(--navy-primary);">#SUR-{{ s.request_id }}</td>
+                                <td style="padding: 0.85rem 1rem; font-weight: 700;">{{ s.pet_name }}</td>
+                                <td style="padding: 0.85rem 1rem; color: var(--text-secondary);">{{ s.species }}</td>
+                                <td style="padding: 0.85rem 1rem; color: var(--text-secondary);">{{ s.request_date|date:"M d, Y" }}</td>
+                                <td style="padding: 0.85rem 1rem;">
+                                    {% if s.status == 'Approved' %}
+                                        <span class="paw-badge badge-mint">{{ s.status }}</span>
+                                    {% elif s.status == 'Intake completed' %}
+                                        <span class="paw-badge badge-lavender">Shelter Admitted</span>
+                                    {% elif s.status == 'Under review' %}
+                                        <span class="paw-badge badge-blue">{{ s.status }}</span>
+                                    {% elif s.status == 'Rejected' %}
+                                        <span class="paw-badge badge-pink">{{ s.status }}</span>
+                                    {% else %}
+                                        <span class="paw-badge badge-cream">{{ s.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 0.85rem 1rem; text-align: right;">
+                                    <a href="{% url 'surrender_detail' s.request_id %}" class="paw-btn paw-btn-secondary btn-sm">Details</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="paw-card text-center" style="padding: 2rem;">
+                    <p class="text-muted" style="margin-bottom: 1rem;">You have not submitted any pet surrender requests.</p>
+                    <a href="{% url 'surrender_pet' %}" class="paw-btn paw-btn-primary btn-sm">Submit Surrender Request</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- 2. MY ADOPTION APPLICATIONS -->
+        <div class="mb-5">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+                <h2 style="font-size: 1.35rem; color: var(--navy-primary); margin: 0;">💌 My Adoption Applications</h2>
+                <div style="display: flex; gap: 0.5rem;">
+                    <a href="{% url 'pet_list' %}" class="paw-btn paw-btn-primary btn-sm">Browse Available Pets</a>
+                    <a href="{% url 'my_applications' %}" class="paw-btn paw-btn-secondary btn-sm">View All &rarr;</a>
+                </div>
+            </div>
+
+            {% if applications %}
+                <div class="paw-card" style="padding: 0; overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                        <thead>
+                            <tr style="background: var(--pastel-blue-light); border-bottom: 2px solid var(--border-color); color: var(--navy-primary);">
+                                <th style="padding: 0.85rem 1rem;">Pet</th>
+                                <th style="padding: 0.85rem 1rem;">Species &amp; Breed</th>
+                                <th style="padding: 0.85rem 1rem;">Applied On</th>
+                                <th style="padding: 0.85rem 1rem;">Status</th>
+                                <th style="padding: 0.85rem 1rem; text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in applications|slice:":5" %}
+                            <tr style="border-bottom: 1px solid var(--border-color);">
+                                <td style="padding: 0.85rem 1rem; font-weight: 700; color: var(--navy-primary);">
+                                    <a href="{% url 'pet_detail' app.pet.pet_id %}" style="color: inherit; text-decoration: none;">{{ app.pet.name }}</a>
+                                </td>
+                                <td style="padding: 0.85rem 1rem; color: var(--text-secondary);">{{ app.pet.species }} &bull; {{ app.pet.breed|default:"Mixed" }}</td>
+                                <td style="padding: 0.85rem 1rem; color: var(--text-secondary);">{{ app.application_date|date:"M d, Y" }}</td>
+                                <td style="padding: 0.85rem 1rem;">
+                                    {% if app.status == 'Approved' %}
+                                        <span class="paw-badge badge-mint">{{ app.status }}</span>
+                                    {% elif app.status == 'Completed' %}
+                                        <span class="paw-badge badge-lavender">Completed</span>
+                                    {% elif app.status == 'Under review' %}
+                                        <span class="paw-badge badge-blue">{{ app.status }}</span>
+                                    {% elif app.status == 'Rejected' %}
+                                        <span class="paw-badge badge-pink">{{ app.status }}</span>
+                                    {% else %}
+                                        <span class="paw-badge badge-cream">{{ app.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 0.85rem 1rem; text-align: right;">
+                                    <a href="{% url 'application_detail' app.application_id %}" class="paw-btn paw-btn-secondary btn-sm">Details</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="paw-card text-center" style="padding: 2rem;">
+                    <p class="text-muted" style="margin-bottom: 1rem;">You have not submitted any adoption applications yet.</p>
+                    <a href="{% url 'pet_list' %}" class="paw-btn paw-btn-secondary btn-sm">Browse Available Pets &rarr;</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- 3. DONATIONS & SPONSORSHIPS -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+            <!-- Donations -->
+            <div class="paw-card" style="padding: 1.5rem; border-top: 4px solid #2e7d32;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0; color: var(--navy-primary); font-size: 1.15rem;">💖 My Donations</h3>
+                    <a href="{% url 'donate' %}" class="paw-btn paw-btn-secondary btn-sm">+ Donate</a>
+                </div>
+                {% if donations %}
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        {% for don in donations|slice:":5" %}
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                            <div>
+                                <strong style="color: var(--navy-primary);">{{ don.donation_reference }}</strong>
+                                <div style="font-size: 0.82rem; color: var(--text-secondary);">₹{{ don.amount }} &bull; {{ don.donation_date|date:"M d, Y" }}</div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span class="paw-badge {% if don.payment_status == 'Received' %}badge-mint{% elif don.payment_status == 'Pending' %}badge-cream{% else %}badge-pink{% endif %}">{{ don.payment_status }}</span>
+                                <a href="{% url 'donation_detail' don.donation_id %}" class="paw-btn paw-btn-secondary btn-sm">Receipt</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted" style="margin-bottom: 1rem;">No donations recorded yet.</p>
+                    <a href="{% url 'donate' %}" class="paw-btn paw-btn-primary btn-sm">Make a Donation</a>
+                {% endif %}
+            </div>
+
+            <!-- Sponsorships -->
+            <div class="paw-card" style="padding: 1.5rem; border-top: 4px solid #8e24aa;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0; color: var(--navy-primary); font-size: 1.15rem;">🐾 My Sponsorships</h3>
+                    <a href="{% url 'sponsor_browse' %}" class="paw-btn paw-btn-secondary btn-sm">+ Sponsor</a>
+                </div>
+                {% if sponsorships %}
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        {% for spon in sponsorships|slice:":5" %}
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                            <div>
+                                <strong style="color: var(--navy-primary);">{{ spon.pet.name|default:"Shelter Care" }}</strong>
+                                <div style="font-size: 0.82rem; color: var(--text-secondary);">₹{{ spon.amount }} ({{ spon.frequency }}) &bull; {{ spon.sponsorship_date|date:"M d, Y" }}</div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span class="paw-badge {% if spon.payment_status == 'Received' %}badge-mint{% elif spon.payment_status == 'Pending' %}badge-cream{% else %}badge-pink{% endif %}">{{ spon.payment_status }}</span>
+                                <a href="{% url 'sponsorship_detail' spon.sponsorship_id %}" class="paw-btn paw-btn-secondary btn-sm">Receipt</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted" style="margin-bottom: 1rem;">You are not sponsoring any animals yet.</p>
+                    <a href="{% url 'sponsor_browse' %}" class="paw-btn paw-btn-primary btn-sm">Sponsor an Animal</a>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

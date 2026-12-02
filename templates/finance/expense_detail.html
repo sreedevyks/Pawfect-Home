@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Expense #{{ expense.expense_id }}: {{ expense.title }} | Pawfect Home Admin{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <a href="{% url 'expense_list' %}" class="back-link">&larr; Back to Manage Expenses</a>
+        <div class="paw-badge badge-blue">Expense Details Voucher 🧾</div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 class="page-title">{{ expense.title }}</h1>
+                <p class="page-subtitle">
+                    Disbursement voucher recorded for {{ expense.shelter.name }}.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                <a href="{% url 'expense_edit' expense.expense_id %}" class="paw-btn paw-btn-secondary">
+                    ✏️ Edit Expense
+                </a>
+                <a href="{% url 'expense_delete' expense.expense_id %}" class="paw-btn" style="background: #ffebee; color: #c62828; border: 1px solid #ffcdd2;">
+                    🗑️ Delete Expense
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container" style="max-width: 840px;">
+        <div class="paw-card" style="padding: 2.5rem; border-top: 5px solid #c62828;">
+            
+            <!-- Amount Header Box -->
+            <div style="background: var(--pastel-blue-light); border-radius: 8px; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <div>
+                    <span style="font-size: 0.85rem; color: #666; text-transform: uppercase; font-weight: bold; display: block;">Total Disbursement Amount</span>
+                    <span style="font-size: 2.2rem; font-weight: 800; color: #c62828;">₹{{ expense.amount|floatformat:2 }}</span>
+                </div>
+                <div>
+                    <span class="paw-badge badge-blue" style="font-size: 0.95rem; padding: 0.4rem 0.85rem;">{{ expense.category }}</span>
+                </div>
+            </div>
+
+            <!-- Details Grid -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; font-size: 0.95rem;">
+                <div>
+                    <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase;">EXPENSE ID</strong>
+                    <span style="font-weight: bold; color: var(--navy-primary);">#{{ expense.expense_id }}</span>
+                </div>
+                <div>
+                    <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase;">DATE OF EXPENSE</strong>
+                    <span>{{ expense.expense_date|date:"F d, Y" }}</span>
+                </div>
+                <div>
+                    <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase;">SHELTER FACILITY</strong>
+                    <span>{{ expense.shelter.name }} ({{ expense.shelter.city }})</span>
+                </div>
+                <div>
+                    <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase;">DATE RECORDED</strong>
+                    <span>{{ expense.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+            </div>
+
+            <!-- Description Breakdown -->
+            <div style="margin-bottom: 2rem;">
+                <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase; margin-bottom: 0.5rem;">PURPOSE & AUDIT DESCRIPTION</strong>
+                <div style="background: #fafafa; border: 1px solid var(--border-color); border-radius: 8px; padding: 1.25rem; font-size: 0.95rem; color: #444; line-height: 1.6;">
+                    {{ expense.description|linebreaks }}
+                </div>
+            </div>
+
+            <!-- Supporting Document -->
+            <div>
+                <strong style="color: #888; font-size: 0.82rem; display: block; text-transform: uppercase; margin-bottom: 0.5rem;">SUPPORTING RECEIPT / VOUCHER</strong>
+                {% if expense.receipt_document %}
+                    <div style="display: flex; align-items: center; justify-content: space-between; background: #f0f7ff; border: 1px solid #bbdefb; border-radius: 8px; padding: 1rem 1.25rem;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span style="font-size: 1.8rem;">📎</span>
+                            <div>
+                                <strong style="color: var(--navy-primary); display: block;">Receipt Document Attached</strong>
+                                <span style="font-size: 0.85rem; color: #666;">{{ expense.receipt_document.name }}</span>
+                            </div>
+                        </div>
+                        <a href="{{ expense.receipt_document.url }}" target="_blank" class="paw-btn paw-btn-primary" style="padding: 0.4rem 0.85rem; font-size: 0.85rem;">
+                            View / Download Document &rarr;
+                        </a>
+                    </div>
+                {% else %}
+                    <div style="background: #fafafa; border: 1px dashed var(--border-color); border-radius: 8px; padding: 1.25rem; text-align: center; color: #888; font-size: 0.9rem;">
+                        No scanned invoice or receipt document was uploaded for this entry.
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

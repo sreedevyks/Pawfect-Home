@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sponsor {{ pet.name }} | Pawfect Home{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <a href="{% url 'sponsor_browse' %}" class="back-link">&larr; Back to Animals for Sponsorship</a>
+        <div class="paw-badge badge-blue">Animal Sponsorship Commitment 💖</div>
+        <h1 class="page-title">Sponsor {{ pet.name }}</h1>
+        <p class="page-subtitle">
+            Provide direct monthly or one-time care funding for {{ pet.name }} while they await their permanent home.
+        </p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container">
+        <div class="detail-grid">
+            <!-- Left Column: Pet Profile Summary -->
+            <div>
+                <div class="paw-card" style="padding: 1.5rem; text-align: center;">
+                    <div style="max-width: 260px; height: 260px; margin: 0 auto 1.25rem auto; border-radius: 12px; overflow: hidden; background: #f0f4f8; display: flex; align-items: center; justify-content: center;">
+                        {% with pet.photos.first as first_photo %}
+                            {% if first_photo and first_photo.image %}
+                                <img src="{{ first_photo.image.url }}" alt="{{ pet.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% else %}
+                                <span style="font-size: 4rem;">🐾</span>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+
+                    <h2 style="color: var(--navy-primary); margin: 0 0 0.25rem 0;">{{ pet.name }}</h2>
+                    <p style="margin: 0 0 0.75rem 0; color: #666; font-size: 0.95rem;">
+                        {{ pet.breed }} &bull; {{ pet.gender }} &bull; {{ pet.age }} yr{{ pet.age|pluralize }} old
+                    </p>
+                    <span class="paw-badge badge-blue mb-3" style="display: inline-block;">Current Status: {{ pet.status }}</span>
+
+                    <p style="text-align: left; color: #555; font-size: 0.92rem; line-height: 1.5; margin: 1rem 0; background: #fafafa; padding: 0.85rem; border-radius: 8px;">
+                        {{ pet.description }}
+                    </p>
+
+                    <div style="text-align: left; font-size: 0.88rem; color: #666; border-top: 1px solid var(--border-color); padding-top: 0.75rem;">
+                        <strong>Shelter Facility:</strong> {{ pet.shelter.name }}<br>
+                        <strong>Intake Date:</strong> {{ pet.intake_date|date:"F d, Y" }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Sponsorship Contribution Form -->
+            <div>
+                <div class="paw-card">
+                    <h3 style="color: var(--navy-primary); font-size: 1.3rem; margin-bottom: 0.5rem;">
+                        Sponsorship Commitment
+                    </h3>
+                    <p class="text-muted" style="margin-bottom: 1.5rem; font-size: 0.92rem;">
+                        Your support pays for special dietary needs, medications, toys, and grooming for {{ pet.name }}.
+                    </p>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+                            <div class="form-group">
+                                <label class="form-label" for="{{ form.amount.id_for_label }}">
+                                    {{ form.amount.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.amount }}
+                                {% if form.amount.help_text %}
+                                    <small class="text-muted" style="display: block; margin-top: 0.25rem;">{{ form.amount.help_text }}</small>
+                                {% endif %}
+                                {% if form.amount.errors %}
+                                    <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.amount.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="{{ form.frequency.id_for_label }}">
+                                    {{ form.frequency.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.frequency }}
+                                {% if form.frequency.errors %}
+                                    <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.frequency.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label" for="{{ form.sponsor_name.id_for_label }}">
+                                {{ form.sponsor_name.label }}
+                            </label>
+                            {{ form.sponsor_name }}
+                            {% if form.sponsor_name.errors %}
+                                <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.sponsor_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group mb-3" style="background: #f8fafc; padding: 0.75rem 1rem; border-radius: 6px; border: 1px solid var(--border-color);">
+                            <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-size: 0.92rem; color: #444; margin: 0;">
+                                {{ form.is_anonymous }}
+                                <span>{{ form.is_anonymous.label }}</span>
+                            </label>
+                        </div>
+
+                        <!-- Payment Method Box -->
+                        <div style="background: var(--pastel-blue-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: var(--navy-primary); font-size: 1rem;">
+                                💳 Payment Method & Recording
+                            </h4>
+                            <p style="margin: 0 0 1rem 0; font-size: 0.85rem; color: #555;">
+                                Pawfect Home records manual payment contributions (Cash, Bank Transfer, UPI). No sensitive card numbers are stored.
+                            </p>
+
+                            <div class="form-group mb-3">
+                                <label class="form-label" for="{{ form.payment_method.id_for_label }}">
+                                    {{ form.payment_method.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.payment_method }}
+                                {% if form.payment_method.errors %}
+                                    <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.payment_method.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="{{ form.transaction_reference.id_for_label }}">
+                                    {{ form.transaction_reference.label }}
+                                </label>
+                                {{ form.transaction_reference }}
+                                {% if form.transaction_reference.errors %}
+                                    <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.transaction_reference.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="form-label" for="{{ form.message.id_for_label }}">
+                                {{ form.message.label }}
+                            </label>
+                            {{ form.message }}
+                            {% if form.message.errors %}
+                                <div class="text-danger" style="font-size: 0.85rem; margin-top: 0.25rem;">{{ form.message.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <button type="submit" class="paw-btn paw-btn-primary" style="width: 100%; font-size: 1.05rem; padding: 0.85rem;">
+                            Confirm Sponsorship of {{ pet.name }} &rarr;
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

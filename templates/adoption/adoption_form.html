@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Apply to Adopt {{ pet.name }} - Pawfect Home{% endblock %}
+
+{% block content %}
+<div class="paw-container form-page-wrapper">
+    <div class="paw-card form-container-card">
+        <!-- Header -->
+        <div class="form-header text-center">
+            <span class="paw-badge badge-mint">Adoption Application 🏡</span>
+            <h1 class="page-title">Welcome {{ pet.name }} Into Your Family</h1>
+            <p class="page-subtitle">
+                Thank you for choosing to adopt! Please fill out the questionnaire below carefully. 
+                Our caregivers use this information to ensure {{ pet.name }} and your home are a pawfect match.
+            </p>
+        </div>
+
+        <!-- Pet Snapshot Card -->
+        <div class="pet-app-preview-card">
+            <div class="pet-app-thumb">
+                {% with pet.photos.first as photo %}
+                    {% if photo and photo.image %}
+                        <img src="{{ photo.image.url }}" alt="{{ pet.name }}" class="app-thumb-img">
+                    {% else %}
+                        <div class="app-thumb-placeholder">🐾</div>
+                    {% endif %}
+                {% endwith %}
+            </div>
+            <div class="pet-app-details">
+                <h3>{{ pet.name }}</h3>
+                <p>{{ pet.species }} &bull; {{ pet.breed|default:"Mixed Breed" }} &bull; {{ pet.age }} yrs &bull; {{ pet.gender }}</p>
+                <div class="app-fee-badge">
+                    <span>Adoption Care Fee: <strong>₹{{ pet.adoption_fee }}</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Application Form -->
+        <form method="POST" class="paw-styled-form">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- Section 1: Applicant Information -->
+            <div class="form-section-divider">
+                <span class="form-section-num">1</span>
+                <h3>Applicant Information</h3>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">{{ form.applicant_name.label }} *</label>
+                    {{ form.applicant_name }}
+                    {{ form.applicant_name.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.email.label }} *</label>
+                    {{ form.email }}
+                    {{ form.email.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.phone.label }} *</label>
+                    {{ form.phone }}
+                    {{ form.phone.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.occupation.label }} *</label>
+                    {{ form.occupation }}
+                    {{ form.occupation.errors }}
+                </div>
+                <div class="form-group form-col-full">
+                    <label class="form-label">{{ form.address.label }} *</label>
+                    {{ form.address }}
+                    {{ form.address.errors }}
+                </div>
+            </div>
+
+            <!-- Section 2: Home & Accommodation -->
+            <div class="form-section-divider">
+                <span class="form-section-num">2</span>
+                <h3>Living Environment & Experience</h3>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">{{ form.accommodation_type.label }} *</label>
+                    {{ form.accommodation_type }}
+                    {{ form.accommodation_type.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.pets_allowed.label }} *</label>
+                    {{ form.pets_allowed }}
+                    {{ form.pets_allowed.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.previous_pet_experience.label }} *</label>
+                    {{ form.previous_pet_experience }}
+                    {{ form.previous_pet_experience.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.current_pets.label }}</label>
+                    {{ form.current_pets }}
+                    {{ form.current_pets.errors }}
+                </div>
+            </div>
+
+            <!-- Section 3: Care Plan & Commitment -->
+            <div class="form-section-divider">
+                <span class="form-section-num">3</span>
+                <h3>Care Plan & Motivation</h3>
+            </div>
+            <div class="form-grid">
+                <div class="form-group form-col-full">
+                    <label class="form-label">{{ form.reason.label }}</label>
+                    {{ form.reason }}
+                    {{ form.reason.errors }}
+                </div>
+                <div class="form-group form-col-full">
+                    <label class="form-label">{{ form.care_plan.label }} *</label>
+                    {{ form.care_plan }}
+                    {{ form.care_plan.errors }}
+                </div>
+                <div class="form-group form-col-full">
+                    <label class="form-label">{{ form.additional_notes.label }}</label>
+                    {{ form.additional_notes }}
+                    {{ form.additional_notes.errors }}
+                </div>
+            </div>
+
+            <div class="form-button-row">
+                <button type="submit" class="paw-btn paw-btn-primary">
+                    <span>💌</span> Submit Adoption Application
+                </button>
+                <a href="{% url 'pet_detail' pet.pet_id %}" class="paw-btn paw-btn-secondary">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

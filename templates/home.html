@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pawfect Home - Every Paw Deserves a Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="paw-container hero-container">
+        <div class="hero-text-content">
+            <span class="hero-pill-badge">
+                <span class="badge-dot"></span> Welcome to Pawfect Home
+            </span>
+            <h1 class="hero-heading">
+                Every Paw Deserves a <span class="highlight-text">Home!</span>
+            </h1>
+            <p class="hero-tagline">
+                "They give us unconditional love. All they ask for is a place to call home."
+            </p>
+            <p class="hero-description">
+                A caring sanctuary connecting rescued and surrendered animals with compassionate families.
+                Whether you are looking to adopt, report an animal in need, or support shelter care, you are making a
+                difference today.
+            </p>
+            <div class="hero-cta-group">
+                <a href="{% url 'pet_list' %}" class="paw-btn paw-btn-primary hero-btn">
+                    <span>🐾</span> Find Your Companion
+                </a>
+                {% if is_non_admin_user %}
+                <a href="{% url 'report_rescue' %}" class="paw-btn paw-btn-secondary hero-btn">
+                    <span>💖</span> Report a Stray
+                </a>
+                {% endif %}
+            </div>
+            <div class="hero-stats-row">
+                <div class="hero-stat-card">
+                    <span class="stat-number">100%</span>
+                    <span class="stat-label">Loving Care</span>
+                </div>
+                <div class="hero-stat-card">
+                    <span class="stat-number">Safe</span>
+                    <span class="stat-label">Shelter Haven</span>
+                </div>
+                <div class="hero-stat-card">
+                    <span class="stat-number">Forever</span>
+                    <span class="stat-label">Happy Homes</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-image-wrapper">
+            <div class="hero-photo-card">
+                <div class="floating-heart heart-1">💖</div>
+                <div class="floating-heart heart-2">✨</div>
+                <div class="floating-heart heart-3">🌸</div>
+
+                <!-- Dedicated Pet Photo Frame -->
+                <div class="pet-photo-frame">
+                    <img src="{% static 'images/hero_pet.jpeg' %}" alt="My beloved pet" class="hero-pet-image">
+                </div>
+
+                <div class="photo-caption-card">
+                    <div class="caption-icon">🐶</div>
+                    <div class="caption-text">
+                        <strong>Unconditional Love</strong>
+                        <span>Loyal friend & inspiration</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Core Pillars / Feature Sections -->
+<section class="pillars-section">
+    <div class="paw-container">
+        <div class="section-header text-center">
+            <span class="paw-badge badge-lavender">How You Can Help</span>
+            <h2 class="section-title">Together for Every Little Life</h2>
+            <p class="section-subtitle">Choose how you want to be part of an animal's journey toward happiness and
+                healing.</p>
+        </div>
+
+        <div class="pillars-grid">
+            <!-- Adopt Card -->
+            <div class="paw-card pillar-card pillar-adopt">
+                <div class="pillar-icon-box icon-pink">
+                    <span>🏠</span>
+                </div>
+                <h3 class="pillar-title">Adopt a Pet</h3>
+                <p class="pillar-desc">
+                    Browse rescued dogs, cats, and other companions ready to start a joyful chapter in a safe, loving
+                    family.
+                </p>
+                <a href="{% url 'pet_list' %}" class="paw-btn paw-btn-secondary pillar-btn">
+                    Browse Available Pets &rarr;
+                </a>
+            </div>
+
+            <!-- Rescue & Surrender Card -->
+            <div class="paw-card pillar-card pillar-rescue">
+                <div class="pillar-icon-box icon-blue">
+                    <span>🚑</span>
+                </div>
+                <h3 class="pillar-title">{% if is_admin_user %}Intake &amp; Rescue{% else %}Rescue &amp; Care{% endif %}</h3>
+                <p class="pillar-desc">
+                    {% if is_admin_user %}
+                        Review and manage incoming stray rescue reports and pet surrender requests across the shelter.
+                    {% elif can_surrender %}
+                        Found an injured or stray animal? Or unable to care for your pet? Submit a report or responsible
+                        surrender request.
+                    {% else %}
+                        Found an injured or stray animal in need of help? Submit a rescue report so our shelter team can respond promptly.
+                    {% endif %}
+                </p>
+                <div class="pillar-button-stack">
+                    {% if is_admin_user %}
+                        <a href="{% url 'admin_intake_list' %}" class="paw-btn paw-btn-primary pillar-btn">Manage Intake Requests</a>
+                    {% elif is_non_admin_user %}
+                        <a href="{% url 'report_rescue' %}" class="paw-btn paw-btn-primary pillar-btn">Report Stray</a>
+                        {% if can_surrender %}
+                        <a href="{% url 'surrender_pet' %}" class="paw-btn paw-btn-secondary pillar-btn">Surrender Pet</a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}" class="paw-btn paw-btn-primary pillar-btn">Log In to Report</a>
+                        <a href="{% url 'signup' %}" class="paw-btn paw-btn-secondary pillar-btn">Create Account</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Volunteer & Donate Card -->
+            <div class="paw-card pillar-card pillar-volunteer">
+                <div class="pillar-icon-box icon-mint">
+                    <span>🤝</span>
+                </div>
+                <h3 class="pillar-title">{% if is_admin_user %}Shelter Administration{% else %}Volunteer &amp; Support{% endif %}</h3>
+                <p class="pillar-desc">
+                    {% if is_admin_user %}
+                        Coordinate shelter volunteers, review donations and sponsorships, and oversee day-to-day operations.
+                    {% else %}
+                        Lend a helping hand by spending time with animals, walking dogs, or supporting shelter medicine and
+                        food expenses.
+                    {% endif %}
+                </p>
+                <div class="pillar-button-stack">
+                    {% if is_admin_user %}
+                        <a href="{% url 'admin_volunteer_list' %}" class="paw-btn paw-btn-primary pillar-btn">Manage Volunteers</a>
+                        <a href="{% url 'admin_donation_list' %}" class="paw-btn paw-btn-secondary pillar-btn">Manage Donations</a>
+                    {% else %}
+                        <a href="{% url 'volunteer_register' %}" class="paw-btn paw-btn-primary pillar-btn">Join Volunteers</a>
+                        {% if can_donate %}
+                        <a href="{% url 'donate' %}" class="paw-btn paw-btn-secondary pillar-btn">Donate Funds</a>
+                        {% else %}
+                        <a href="{% url 'login' %}" class="paw-btn paw-btn-secondary pillar-btn">Log In to Support</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Gentle Promise Banner -->
+<section class="promise-section">
+    <div class="paw-container">
+        <div class="promise-card">
+            <div class="promise-content">
+                <span class="promise-emoji">🐾</span>
+                <h3>A Sanctuary Built on Compassion</h3>
+                <p>Every animal entering our care receives medical treatment, nutritious food, vaccinations, and endless
+                    warmth until they find their forever home.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete Expense #{{ expense.expense_id }} | Pawfect Home Admin{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <a href="{% url 'expense_detail' expense.expense_id %}" class="back-link">&larr; Back to Expense Details</a>
+        <div class="paw-badge badge-blue">Confirm Action ⚠️</div>
+        <h1 class="page-title">Delete Expense Record</h1>
+        <p class="page-subtitle">
+            Are you sure you want to permanently delete this operational expense voucher?
+        </p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container" style="max-width: 620px;">
+        <div class="paw-card" style="padding: 2.5rem; text-align: center; border-top: 5px solid #c62828;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
+            <h2 style="color: var(--navy-primary); margin-bottom: 1rem;">Confirm Expense Deletion</h2>
+            <p style="color: #666; margin-bottom: 1.5rem; line-height: 1.6;">
+                You are about to delete <strong>{{ expense.title }}</strong> (<span style="color: #c62828; font-weight: bold;">₹{{ expense.amount|floatformat:2 }}</span>), recorded on {{ expense.expense_date|date:"M d, Y" }}.
+                This will update the shelter's total expenses and net balance calculations immediately.
+            </p>
+
+            <form method="POST" style="display: flex; gap: 1rem; justify-content: center;">
+                {% csrf_token %}
+                <a href="{% url 'expense_detail' expense.expense_id %}" class="paw-btn paw-btn-secondary">
+                    Cancel & Keep Expense
+                </a>
+                <button type="submit" class="paw-btn" style="background: #c62828; color: white; border: none; font-weight: bold; padding: 0.5rem 1.25rem; border-radius: 6px; cursor: pointer;">
+                    Confirm & Delete Permanently
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

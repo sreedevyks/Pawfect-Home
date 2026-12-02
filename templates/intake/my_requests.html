@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Requests & Rescue Reports - Pawfect Home{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <div class="pets-header-flex">
+            <div>
+                <span class="paw-badge badge-blue">Intake Status 🐾</span>
+                <h1 class="page-title">My Requests & Rescue Reports</h1>
+                <p class="page-subtitle">
+                    Track the review progress of your pet surrender requests and reported stray animals.
+                </p>
+            </div>
+            <div class="quick-nav-actions">
+                {% if can_surrender %}
+                <a href="{% url 'surrender_pet' %}" class="paw-btn paw-btn-primary btn-sm">
+                    ➕ New Surrender Request
+                </a>
+                {% endif %}
+                <a href="{% url 'report_rescue' %}" class="paw-btn paw-btn-secondary btn-sm">
+                    🚨 Report Stray Animal
+                </a>
+            </div>
+        </div>
+
+        <!-- Section 1: Surrender Requests -->
+        {% if can_surrender or surrenders %}
+        <div class="intake-user-section mb-4">
+            <h2 class="section-title mb-2">Pet Surrender Requests</h2>
+            {% if surrenders %}
+                <div class="applications-list-grid">
+                    {% for s in surrenders %}
+                        <div class="paw-card app-card">
+                            <div class="app-card-content">
+                                <div class="app-card-top">
+                                    <div>
+                                        <span class="app-ref-id">Reference #SUR-{{ s.request_id }}</span>
+                                        <h3 class="app-pet-name">{{ s.pet_name }}</h3>
+                                        <p class="app-pet-species">{{ s.species }} &bull; Submitted on {{ s.request_date }}</p>
+                                    </div>
+                                    <div>
+                                        {% if s.status == 'Approved' %}
+                                            <span class="paw-badge badge-mint">{{ s.status }} 🎉</span>
+                                        {% elif s.status == 'Intake completed' %}
+                                            <span class="paw-badge badge-lavender">Shelter Admitted 🏡</span>
+                                        {% elif s.status == 'Under review' %}
+                                            <span class="paw-badge badge-blue">{{ s.status }}</span>
+                                        {% elif s.status == 'Rejected' %}
+                                            <span class="paw-badge badge-pink">{{ s.status }}</span>
+                                        {% else %}
+                                            <span class="paw-badge badge-cream">{{ s.status }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="app-card-meta">
+                                    <p class="pet-snippet"><strong>Reason:</strong> {{ s.reason|truncatewords:20 }}</p>
+                                </div>
+
+                                <div class="app-card-actions">
+                                    <a href="{% url 'surrender_detail' s.request_id %}" class="paw-btn paw-btn-primary btn-sm">
+                                        View Details
+                                    </a>
+                                    {% if s.status == 'Submitted' or s.status == 'Under review' %}
+                                        <a href="{% url 'surrender_cancel' s.request_id %}" class="paw-btn paw-btn-secondary btn-sm cancel-link">
+                                            Withdraw Request
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="paw-card text-center empty-state-card mb-3">
+                    <p class="text-secondary">No pet surrender requests submitted.</p>
+                </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Section 2: Rescue Reports -->
+        <div class="intake-user-section">
+            <h2 class="section-title mb-2">Stray & Injured Animal Rescue Reports</h2>
+            {% if rescues %}
+                <div class="applications-list-grid">
+                    {% for r in rescues %}
+                        <div class="paw-card app-card">
+                            <div class="app-card-content">
+                                <div class="app-card-top">
+                                    <div>
+                                        <span class="app-ref-id">Reference #RES-{{ r.report_id }}</span>
+                                        <h3 class="app-pet-name">{{ r.species }} Report</h3>
+                                        <p class="app-pet-species">Location: {{ r.location }} &bull; Reported: {{ r.report_date }}</p>
+                                    </div>
+                                    <div>
+                                        {% if r.status == 'Rescued' %}
+                                            <span class="paw-badge badge-mint">{{ r.status }} 🐾</span>
+                                        {% elif r.status == 'Rescue arranged' %}
+                                            <span class="paw-badge badge-blue">Team Dispatched 🚑</span>
+                                        {% elif r.status == 'Under review' %}
+                                            <span class="paw-badge badge-blue">{{ r.status }}</span>
+                                        {% elif r.status == 'Closed' %}
+                                            <span class="paw-badge badge-lavender">{{ r.status }}</span>
+                                        {% else %}
+                                            <span class="paw-badge badge-cream">{{ r.status }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="app-card-meta">
+                                    <p class="pet-snippet">{{ r.description|truncatewords:25 }}</p>
+                                </div>
+
+                                <div class="app-card-actions">
+                                    <a href="{% url 'rescue_detail' r.report_id %}" class="paw-btn paw-btn-secondary btn-sm">
+                                        View Rescue Report Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="paw-card text-center empty-state-card">
+                    <p class="text-secondary">No rescue reports submitted by your account.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

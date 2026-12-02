@@ -1,0 +1,419 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile | Pawfect Home{% endblock %}
+
+{% block content %}
+<section class="profile-page-section">
+    <div class="paw-container">
+        
+        <!-- Page Header -->
+        <div class="profile-header-wrap">
+            <span class="paw-badge badge-lavender">Account Center 🐾</span>
+            <h1 class="page-title">My Profile</h1>
+            <p class="page-subtitle">Manage your personal information, contact details, and profile photograph.</p>
+        </div>
+
+        <div class="profile-layout-grid">
+            
+            <!-- Left Card: Profile Overview & Avatar -->
+            <div class="profile-summary-card paw-card">
+                <div class="avatar-display-wrapper">
+                    {% if profile.profile_photo %}
+                        <img src="{{ profile.profile_photo.url }}" alt="{{ request.user.username }}" class="profile-avatar-img">
+                    {% else %}
+                        <div class="profile-avatar-placeholder">
+                            <span class="avatar-icon">👤</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <h2 class="profile-name-title">
+                    {{ request.user.first_name|default:"" }} {{ request.user.last_name|default:"" }}
+                </h2>
+                <p class="profile-username-tag">@{{ request.user.username }}</p>
+
+                <div class="profile-role-badge-wrap">
+                    {% if user_role == 'Admin' %}
+                        <span class="paw-badge badge-blue">👑 Administrator</span>
+                    {% elif user_role == 'Adopter' %}
+                        <span class="paw-badge badge-lavender">💖 Adopter</span>
+                    {% elif user_role == 'Pet Owner' %}
+                        <span class="paw-badge badge-cream">🐾 Pet Owner</span>
+                    {% elif user_role == 'Volunteer' %}
+                        <span class="paw-badge badge-mint">🤝 Volunteer</span>
+                    {% else %}
+                        <span class="paw-badge badge-blue">{{ user_role|default:profile.role }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="profile-meta-list">
+                    <div class="meta-item">
+                        <span class="meta-label">Member Since:</span>
+                        <span class="meta-value">{{ request.user.date_joined|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Account Role:</span>
+                        <span class="meta-value">{{ user_role|default:profile.role }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Card: Edit Profile Form -->
+            <div class="profile-edit-card paw-card">
+                <div class="edit-card-header">
+                    <h3 class="edit-section-title">Edit Personal Details</h3>
+                    <p class="edit-section-desc">Keep your contact details up to date for shelter communications.</p>
+                </div>
+
+                <form method="POST" action="{% url 'user_profile' %}" enctype="multipart/form-data" class="profile-edit-form" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <p class="mb-0">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Read-Only Account Identity Fields -->
+                    <div class="form-row-grid">
+                        <div class="form-group mb-3">
+                            <label class="paw-form-label">Username</label>
+                            <input type="text" class="paw-input input-readonly" value="{{ request.user.username }}" readonly disabled title="Username cannot be altered">
+                            <small class="form-text-muted">Username is fixed for security.</small>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="paw-form-label">Account Role</label>
+                            <input type="text" class="paw-input input-readonly" value="{{ user_role|default:profile.role }}" readonly disabled title="Role is assigned by system">
+                            <small class="form-text-muted">Account role cannot be changed.</small>
+                        </div>
+                    </div>
+
+                    <!-- First & Last Name -->
+                    <div class="form-row-grid">
+                        <div class="form-group mb-3">
+                            <label for="{{ form.first_name.id_for_label }}" class="paw-form-label">First Name *</label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                                <div class="form-error-feedback">{{ form.first_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="{{ form.last_name.id_for_label }}" class="paw-form-label">Last Name *</label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                                <div class="form-error-feedback">{{ form.last_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Email & Phone -->
+                    <div class="form-row-grid">
+                        <div class="form-group mb-3">
+                            <label for="{{ form.email.id_for_label }}" class="paw-form-label">Email Address *</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="form-error-feedback">{{ form.email.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="{{ form.phone.id_for_label }}" class="paw-form-label">Phone Number</label>
+                            {{ form.phone }}
+                            {% if form.phone.errors %}
+                                <div class="form-error-feedback">{{ form.phone.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Residential Address -->
+                    <div class="form-group mb-4">
+                        <label for="{{ form.address.id_for_label }}" class="paw-form-label">Residential Address</label>
+                        {{ form.address }}
+                        {% if form.address.errors %}
+                            <div class="form-error-feedback">{{ form.address.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Profile Photo Management Section -->
+                    <div class="photo-management-box mb-4">
+                        <h4 class="photo-box-title">📷 Profile Photograph</h4>
+                        <p class="photo-box-desc">Upload a photo in JPEG, PNG, WebP, or GIF format (Maximum file size: 5 MB).</p>
+
+                        <div class="form-group mb-3">
+                            <label for="{{ form.profile_photo.id_for_label }}" class="paw-form-label">Upload New Photograph</label>
+                            {{ form.profile_photo }}
+                            {% if form.profile_photo.errors %}
+                                <div class="form-error-feedback">{{ form.profile_photo.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        {% if profile.profile_photo %}
+                        <div class="current-photo-status">
+                            <div class="status-indicator">
+                                <span class="check-icon">✓</span> Photo currently uploaded
+                            </div>
+                            <div class="remove-photo-checkbox-wrap">
+                                <label for="{{ form.remove_photo.id_for_label }}" class="checkbox-label-styled">
+                                    {{ form.remove_photo }}
+                                    <span>Remove current photograph</span>
+                                </label>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="profile-form-actions">
+                        <button type="submit" class="paw-btn paw-btn-primary">
+                            <span>💾</span> Save Profile Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<style>
+/* --- Profile Page Styling --- */
+.profile-page-section {
+    padding: 2.5rem 0 4rem;
+    background-color: #f8fafc;
+    min-height: calc(100vh - 160px);
+}
+
+.profile-header-wrap {
+    margin-bottom: 2rem;
+}
+
+.profile-layout-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .profile-layout-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Summary Card */
+.profile-summary-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 2.25rem 1.5rem;
+    background: #ffffff;
+    border: 1px solid #dce8f3;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(44, 75, 100, 0.05);
+}
+
+.avatar-display-wrapper {
+    width: 140px;
+    height: 140px;
+    margin-bottom: 1.25rem;
+    position: relative;
+}
+
+.profile-avatar-img {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #eef5fb;
+    box-shadow: 0 4px 12px rgba(44, 75, 100, 0.12);
+}
+
+.profile-avatar-placeholder {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #eef5fb 0%, #f0eefa 100%);
+    border: 4px solid #dce8f3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(44, 75, 100, 0.08);
+}
+
+.avatar-icon {
+    font-size: 3.5rem;
+    opacity: 0.6;
+}
+
+.profile-name-title {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #1e3549;
+    margin-bottom: 0.25rem;
+}
+
+.profile-username-tag {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.92rem;
+    color: #64748b;
+    margin-bottom: 0.85rem;
+}
+
+.profile-role-badge-wrap {
+    margin-bottom: 1.5rem;
+}
+
+.profile-meta-list {
+    width: 100%;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    font-size: 0.88rem;
+}
+
+.meta-item {
+    display: flex;
+    justify-content: space-between;
+    color: #475569;
+}
+
+.meta-label {
+    font-weight: 600;
+}
+
+.meta-value {
+    font-weight: 700;
+    color: #1e3549;
+}
+
+/* Edit Card */
+.profile-edit-card {
+    background: #ffffff;
+    border: 1px solid #dce8f3;
+    border-radius: 16px;
+    padding: 2.25rem 2rem;
+    box-shadow: 0 4px 18px rgba(44, 75, 100, 0.05);
+}
+
+.edit-card-header {
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 1.15rem;
+    margin-bottom: 1.5rem;
+}
+
+.edit-section-title {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #1e3549;
+    margin-bottom: 0.25rem;
+}
+
+.edit-section-desc {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    color: #64748b;
+    margin: 0;
+}
+
+.form-row-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+}
+
+@media (max-width: 600px) {
+    .form-row-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.input-readonly {
+    background-color: #f1f5f9;
+    border-color: #e2e8f0;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+.form-text-muted {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    margin-top: 0.25rem;
+    display: block;
+}
+
+.form-error-feedback {
+    color: #dc2626;
+    font-size: 0.82rem;
+    margin-top: 0.3rem;
+}
+
+.photo-management-box {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+}
+
+.photo-box-title {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1e3549;
+    margin-bottom: 0.25rem;
+}
+
+.photo-box-desc {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-bottom: 1rem;
+}
+
+.current-photo-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.65rem 1rem;
+    margin-top: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.status-indicator {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #059669;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.checkbox-label-styled {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.86rem;
+    color: #dc2626;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.profile-form-actions {
+    margin-top: 1.5rem;
+    display: flex;
+    justify-content: flex-end;
+}
+</style>
+{% endblock %}

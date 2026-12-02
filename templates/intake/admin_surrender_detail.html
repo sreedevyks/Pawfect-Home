@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Review Surrender #{{ surrender.request_id }} - Pawfect Home Admin{% endblock %}
+
+{% block content %}
+<div class="paw-container pet-detail-wrapper">
+    <nav class="detail-breadcrumb">
+        <a href="{% url 'home' %}">Home</a> &gt;
+        <a href="{% url 'admin_intake_list' %}?tab=surrenders">Intake Management</a> &gt;
+        <span>Review Surrender #{{ surrender.request_id }}</span>
+    </nav>
+
+    <div class="admin-review-layout">
+        <!-- Main Dossier -->
+        <div class="admin-review-main">
+            <div class="paw-card detail-card">
+                <div class="detail-header">
+                    <div>
+                        <span class="paw-badge badge-blue">Reference #SUR-{{ surrender.request_id }}</span>
+                        <h1 class="detail-name mt-1">{{ surrender.pet_name }}</h1>
+                        <p class="detail-subtitle">Owner: {{ surrender.owner.first_name }} {{ surrender.owner.last_name }} (@{{ surrender.owner.username }})</p>
+                    </div>
+                    <div>
+                        {% if surrender.status == 'Approved' %}
+                            <span class="paw-badge badge-mint detail-status-badge">{{ surrender.status }}</span>
+                        {% elif surrender.status == 'Intake completed' %}
+                            <span class="paw-badge badge-lavender detail-status-badge">Shelter Intake Completed</span>
+                        {% elif surrender.status == 'Under review' %}
+                            <span class="paw-badge badge-blue detail-status-badge">{{ surrender.status }}</span>
+                        {% elif surrender.status == 'Rejected' %}
+                            <span class="paw-badge badge-pink detail-status-badge">{{ surrender.status }}</span>
+                        {% else %}
+                            <span class="paw-badge badge-cream detail-status-badge">{{ surrender.status }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3 class="section-heading">Reason for Surrendering</h3>
+                    <p class="description-text">{{ surrender.reason|linebreaks }}</p>
+                </div>
+
+                <div class="detail-section">
+                    <h3 class="section-heading">Pet Health, Medical History & Owner Contact</h3>
+                    <div class="environment-display-box">
+                        {{ surrender.medical_details|linebreaks }}
+                    </div>
+                </div>
+
+                <!-- Submitted Health & Vaccination Certificates -->
+                <div class="detail-section">
+                    <h3 class="section-heading">Submitted Health &amp; Vaccination Certificates 📄</h3>
+                    {% if health_documents %}
+                        <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                            {% for doc in health_documents %}
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: 10px; background: #FAFCFF;">
+                                <div>
+                                    <span class="paw-badge badge-blue">{{ doc.document_type }}</span>
+                                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                                        Uploaded on {{ doc.uploaded_at|date:"M d, Y H:i" }}
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <a href="{% url 'surrender_document_download' doc.document_id %}?view=1" target="_blank" class="paw-btn paw-btn-secondary btn-sm">View</a>
+                                    <a href="{% url 'surrender_document_download' doc.document_id %}" class="paw-btn paw-btn-primary btn-sm">Download</a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No health or vaccination certificates were uploaded with this surrender request.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Physical Admission Box if Approved -->
+                {% if surrender.status == 'Approved' and not admitted_pet %}
+                <div class="finalize-adoption-banner">
+                    <div>
+                        <h4>🏠 Ready for Physical Shelter Intake</h4>
+                        <p>This request has been approved. Once the animal has physically arrived at Pawfect Home, click below to confirm intake and create the official Pet record.</p>
+                    </div>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="create_pet">
+                        <button type="submit" class="paw-btn paw-btn-primary" onclick="return confirm('Confirm physical animal intake and register Pet in shelter custody?');">
+                            Confirm Physical Intake & Register Pet
+                        </button>
+                    </form>
+                </div>
+                {% elif admitted_pet %}
+                <div class="pet-app-preview-card mt-3">
+                    <div class="pet-app-thumb">🐾</div>
+                    <div class="pet-app-details">
+                        <h3>Registered Shelter Pet: {{ admitted_pet.name }}</h3>
+                        <p>Status: <strong>{{ admitted_pet.status }}</strong> &bull; Admitted: {{ admitted_pet.intake_date }}</p>
+                        <a href="{% url 'pet_detail' admitted_pet.pet_id %}" class="paw-btn paw-btn-secondary btn-sm mt-1">
+                            View Pet Profile &rarr;
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar: Review Form -->
+        <div class="admin-review-sidebar">
+            <div class="paw-card admin-tool-card">
+                <h3 class="sidebar-tool-title">⚖️ Intake Review Decision</h3>
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="review">
+
+                    <div class="form-group mb-2">
+                        <label class="form-label">Update Status *</label>
+                        {{ review_form.status }}
+                        {{ review_form.status.errors }}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label">Review / Rejection Notes</label>
+                        {{ review_form.review_notes }}
+                        {{ review_form.review_notes.errors }}
+                    </div>
+
+                    <button type="submit" class="paw-btn paw-btn-primary w-100">
+                        Update Decision
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

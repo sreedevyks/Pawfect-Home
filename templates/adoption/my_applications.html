@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Adoption Applications - Pawfect Home{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <div class="pets-header-flex">
+            <div>
+                <span class="paw-badge badge-lavender">Adoption Journey 🐾</span>
+                <h1 class="page-title">My Adoption Applications</h1>
+                <p class="page-subtitle">
+                    Track the real-time status of your applications, review shelter feedback, and monitor adoption progress.
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'pet_list' %}" class="paw-btn paw-btn-secondary">
+                    Browse More Pets &rarr;
+                </a>
+            </div>
+        </div>
+
+        {% if applications %}
+            <div class="applications-list-grid">
+                {% for app in applications %}
+                    <div class="paw-card app-card">
+                        <div class="app-card-photo-wrapper">
+                            {% with app.pet.photos.first as photo %}
+                                {% if photo and photo.image %}
+                                    <img src="{{ photo.image.url }}" alt="{{ app.pet.name }}" class="app-pet-img">
+                                {% else %}
+                                    <div class="app-placeholder-box">🐾</div>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+
+                        <div class="app-card-content">
+                            <div class="app-card-top">
+                                <div>
+                                    <span class="app-ref-id">Application #{{ app.application_id }}</span>
+                                    <h3 class="app-pet-name">
+                                        <a href="{% url 'pet_detail' app.pet.pet_id %}">{{ app.pet.name }}</a>
+                                    </h3>
+                                    <p class="app-pet-species">{{ app.pet.species }} &bull; {{ app.pet.breed|default:"Mixed" }}</p>
+                                </div>
+                                <div>
+                                    {% if app.status == 'Approved' %}
+                                        <span class="paw-badge badge-mint">{{ app.status }} 🎉</span>
+                                    {% elif app.status == 'Under review' %}
+                                        <span class="paw-badge badge-blue">{{ app.status }} 🔍</span>
+                                    {% elif app.status == 'Completed' %}
+                                        <span class="paw-badge badge-lavender">Adopted & Completed 🏡</span>
+                                    {% elif app.status == 'Rejected' %}
+                                        <span class="paw-badge badge-pink">{{ app.status }}</span>
+                                    {% else %}
+                                        <span class="paw-badge badge-cream">{{ app.status }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="app-card-meta">
+                                <span>📅 Applied: <strong>{{ app.application_date }}</strong></span>
+                                <span>🏠 Facility: <strong>{{ app.pet.shelter.name }}</strong></span>
+                                <span>💰 Care Fee: <strong>₹{{ app.pet.adoption_fee }}</strong></span>
+                            </div>
+
+                            <!-- Payment Record Info if Approved or Completed -->
+                            {% if app.payment %}
+                                <div class="app-payment-status-pill">
+                                    <span>Payment Record: <strong>₹{{ app.payment.amount }}</strong> via {{ app.payment.payment_method }} (Status: <em>{{ app.payment.payment_status }}</em>)</span>
+                                </div>
+                            {% endif %}
+
+                            <div class="app-card-actions">
+                                <a href="{% url 'application_detail' app.application_id %}" class="paw-btn paw-btn-primary btn-sm">
+                                    View Full Application
+                                </a>
+
+                                {% if app.status == 'Submitted' or app.status == 'Under review' %}
+                                    <a href="{% url 'application_cancel' app.application_id %}" class="paw-btn paw-btn-secondary btn-sm cancel-link">
+                                        Withdraw Application
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="paw-card empty-state-card text-center">
+                <div class="empty-icon">💌</div>
+                <h3>No adoption applications submitted yet</h3>
+                <p>Have you met our rescued companions? Find a loving pet and submit an application to start your journey.</p>
+                <div class="empty-actions">
+                    <a href="{% url 'pet_list' %}" class="paw-btn paw-btn-primary">Browse Available Pets</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

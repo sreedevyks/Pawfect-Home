@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Animal Sponsorships Management | Admin Control Panel{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <div class="pets-header-flex">
+            <div>
+                <span class="paw-badge badge-blue">Admin Guardian Panel 🐾</span>
+                <h1 class="page-title">Animal Sponsorships Management</h1>
+                <p class="page-subtitle">
+                    Monitor animal guardian commitments, verify recurring & one-time contributions, and track pet sponsorship metrics.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.75rem;">
+                <a href="{% url 'admin_donation_list' %}" class="paw-btn paw-btn-secondary">
+                    Manage Donations 💖
+                </a>
+                <a href="{% url 'admin_dashboard' %}" class="paw-btn paw-btn-secondary">
+                    Admin Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Metric Badges -->
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+            <div class="paw-card" style="padding: 1rem 1.25rem; flex: 1; min-width: 160px; text-align: center; border-left: 4px solid #2e7d32;">
+                <span style="font-size: 1.6rem; font-weight: bold; color: #2e7d32; display: block;">₹{{ total_received|floatformat:2 }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Confirmed Sponsorships</span>
+            </div>
+            <div class="paw-card" style="padding: 1rem 1.25rem; flex: 1; min-width: 160px; text-align: center; border-left: 4px solid #f57f17;">
+                <span style="font-size: 1.6rem; font-weight: bold; color: #f57f17; display: block;">₹{{ total_pending|floatformat:2 }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Pending Verification</span>
+            </div>
+            <div class="paw-card" style="padding: 1rem 1.25rem; flex: 1; min-width: 160px; text-align: center; border-left: 4px solid var(--accent-blue);">
+                <span style="font-size: 1.6rem; font-weight: bold; color: var(--navy-primary); display: block;">{{ total_count }}</span>
+                <span style="font-size: 0.85rem; color: #666;">Total Sponsorships</span>
+            </div>
+        </div>
+
+        <!-- Filter Form -->
+        <div class="paw-card filter-card" style="margin-top: 1.5rem;">
+            <form method="GET" action="{% url 'admin_sponsorship_list' %}" class="filter-form">
+                <div class="filter-group">
+                    <label for="q" class="filter-label">Search Sponsorships</label>
+                    <input type="text" name="q" id="q" value="{{ search_query }}" placeholder="Ref, sponsor name, animal name, ref code..." class="paw-input filter-select">
+                </div>
+
+                <div class="filter-group">
+                    <label for="payment_status" class="filter-label">Payment Status</label>
+                    <select name="payment_status" id="payment_status" class="paw-select filter-select">
+                        <option value="">All Payment Statuses</option>
+                        {% for code, label in pay_status_choices %}
+                            <option value="{{ code }}" {% if pay_status_filter == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="status" class="filter-label">Sponsorship Status</label>
+                    <select name="status" id="status" class="paw-select filter-select">
+                        <option value="">All Active Statuses</option>
+                        {% for code, label in status_choices %}
+                            <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-actions" style="display: flex; gap: 0.5rem; align-items: flex-end;">
+                    <button type="submit" class="paw-btn paw-btn-primary">Filter</button>
+                    {% if status_filter or pay_status_filter or search_query %}
+                        <a href="{% url 'admin_sponsorship_list' %}" class="paw-btn paw-btn-secondary">Reset</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container">
+        <div class="paw-card" style="padding: 0; overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="background-color: var(--pastel-blue-light); border-bottom: 2px solid var(--border-color); color: var(--navy-primary);">
+                        <th style="padding: 1rem;">Reference</th>
+                        <th style="padding: 1rem;">Sponsored Animal</th>
+                        <th style="padding: 1rem;">Sponsor</th>
+                        <th style="padding: 1rem;">Amount / Freq</th>
+                        <th style="padding: 1rem;">Date</th>
+                        <th style="padding: 1rem;">Payment Status</th>
+                        <th style="padding: 1rem;">Active State</th>
+                        <th style="padding: 1rem; text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for spon in sponsorships %}
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+                        <td style="padding: 1rem; font-weight: bold; color: var(--navy-primary);">
+                            {{ spon.sponsorship_reference }}
+                        </td>
+                        <td style="padding: 1rem;">
+                            {% if spon.pet %}
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <div style="width: 36px; height: 36px; border-radius: 50%; overflow: hidden; background: #eee; flex-shrink: 0;">
+                                        {% with spon.pet.photos.first as first_photo %}
+                                            {% if first_photo and first_photo.image %}
+                                                <img src="{{ first_photo.image.url }}" alt="{{ spon.pet.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                            {% else %}
+                                                <span>🐾</span>
+                                            {% endif %}
+                                        {% endwith %}
+                                    </div>
+                                    <div>
+                                        <a href="{% url 'pet_detail' spon.pet.pet_id %}" style="font-weight: bold; color: var(--navy-primary); text-decoration: none;">
+                                            {{ spon.pet.name }}
+                                        </a>
+                                        <div style="font-size: 0.8rem; color: #666;">{{ spon.pet.species }} &bull; {{ spon.pet.status }}</div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <span style="color: #666;">General Shelter Care</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem;">
+                            <strong>{{ spon.display_sponsor }}</strong>
+                            {% if spon.sponsor %}
+                                <div style="font-size: 0.82rem; color: #666;">@{{ spon.sponsor.username }}</div>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem; font-weight: bold; color: #2e7d32;">
+                            ₹{{ spon.amount }} <span style="font-size: 0.82rem; color: #666; font-weight: normal;">({{ spon.frequency }})</span>
+                        </td>
+                        <td style="padding: 1rem; font-size: 0.88rem; color: #555;">
+                            {{ spon.sponsorship_date|date:"M d, Y" }}
+                        </td>
+                        <td style="padding: 1rem;">
+                            {% if spon.payment_status == 'Received' %}
+                                <span class="paw-badge badge-success">Received ✓</span>
+                            {% elif spon.payment_status == 'Pending' %}
+                                <span class="paw-badge badge-warning">Pending ⏳</span>
+                            {% else %}
+                                <span class="paw-badge badge-secondary">Failed</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem;">
+                            {% if spon.status == 'Active' %}
+                                <span class="paw-badge badge-success">Active</span>
+                            {% elif spon.status == 'Paused' %}
+                                <span class="paw-badge badge-warning">Paused</span>
+                            {% else %}
+                                <span class="paw-badge badge-secondary">{{ spon.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem; text-align: right;">
+                            <div style="display: inline-flex; gap: 0.4rem;">
+                                <a href="{% url 'admin_sponsorship_edit' spon.sponsorship_id %}" class="paw-btn paw-btn-primary" style="padding: 0.3rem 0.65rem; font-size: 0.82rem;">
+                                    Verify / Edit
+                                </a>
+                                <a href="{% url 'sponsorship_detail' spon.sponsorship_id %}" class="paw-btn paw-btn-secondary" style="padding: 0.3rem 0.65rem; font-size: 0.82rem;">
+                                    Receipt
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" style="padding: 2.5rem; text-align: center; color: #777;">
+                            No sponsorship records found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

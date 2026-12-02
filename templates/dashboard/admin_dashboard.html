@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Executive Dashboard | Pawfect Home{% endblock %}
+
+{% block content %}
+<section class="pets-header-section">
+    <div class="paw-container">
+        <div class="paw-badge badge-blue">Executive Overview 🏛️</div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 class="page-title">Shelter Operations & Treasury Dashboard</h1>
+                <p class="page-subtitle">
+                    Centralized command centre for pet intakes, adoptions, volunteer logistics, follow-ups, and financial solvency.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="{% url 'admin_reports_analytics' %}" class="paw-btn paw-btn-primary">
+                    📈 Advanced Analytics & Reports
+                </a>
+                <a href="{% url 'finance_dashboard' %}" class="paw-btn paw-btn-secondary">
+                    💼 Finance Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="paw-container">
+
+        <!-- Action Items Callout Banner if any pending -->
+        {% if pending_actions %}
+        <div class="paw-card mb-4" style="border-left: 5px solid #f57f17; background: #fffdf5; padding: 1.25rem 1.5rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+                <h3 style="margin: 0; color: #b78103; font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>⚠️</span> Tasks Requiring Administrative Attention ({{ pending_actions|length }})
+                </h3>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                {% for action in pending_actions %}
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.92rem; border-bottom: 1px dashed #f0e6c8; padding-bottom: 0.4rem;">
+                    <span>&bull; {{ action.title }}</span>
+                    <a href="{{ action.url }}" class="paw-btn paw-btn-secondary" style="padding: 0.2rem 0.55rem; font-size: 0.8rem;">Take Action &rarr;</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 1. OPERATIONS METRICS GRID -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem;">
+            
+            <!-- A. Pet Care Statistics -->
+            <div class="paw-card" style="padding: 1.5rem; border-top: 4px solid var(--accent-blue);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0; color: var(--navy-primary); font-size: 1.15rem;">🐾 Pet Roster</h3>
+                    <a href="{% url 'pet_list' %}" style="font-size: 0.82rem; color: var(--accent-blue);">Browse &rarr;</a>
+                </div>
+                <div style="font-size: 2.2rem; font-weight: 800; color: var(--navy-primary); margin-bottom: 0.75rem;">
+                    {{ pet_total }} <span style="font-size: 0.85rem; font-weight: normal; color: var(--text-muted);">Total Animals</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.88rem; color: var(--text-secondary);">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Available for Adoption:</span> <strong>{{ pet_available }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>In Shelter Care:</span> <strong>{{ pet_in_care }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Adoption Pending:</span> <strong>{{ pet_pending }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Successfully Adopted:</span> <strong style="color: #2e7d32;">{{ pet_adopted }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- B. Intake Statistics -->
+            <div class="paw-card" style="padding: 1.5rem; border-top: 4px solid #00897b;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0; color: var(--navy-primary); font-size: 1.15rem;">🚑 Intake & Rescue</h3>
+                    <a href="{% url 'admin_intake_list' %}" style="font-size: 0.82rem; color: #00897b;">Intake Hub &rarr;</a>
+                </div>
+                <div style="font-size: 2.2rem; font-weight: 800; color: #00897b; margin-bottom: 0.75rem;">
+                    {{ surrender_total|add:rescue_total }} <span style="font-size: 0.85rem; font-weight: normal; color: #666;">Total Reports</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.88rem; color: #555;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Surrenders Submitted / Pending:</span> <strong>{{ surrender_pending }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Surrenders Admitted:</span> <strong>{{ surrender_admitted }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Rescue Reports Pending:</span> <strong>{{ rescue_pending }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Animals Rescued & Admitted:</span> <strong style="color: #2e7d32;">{{ rescue_admitted }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- C. Adoption Pipeline -->
+            <div class="paw-card" style="padding: 1.5rem; border-top: 4px solid #8e24aa;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0; color: var(--navy-primary); font-size: 1.15rem;">🏠 Adoptions Pipeline</h3>
+                    <a href="{% url 'admin_adoption_list' %}" style="font-size: 0.82rem; color: #8e24aa;">Applications &rarr;</a>
+                </div>
+                <div style="font-size: 2.2rem; font-weight: 800; color: #8e24aa; margin-bottom: 0.75rem;">
+                    {{ adopt_total }} <span style="font-size: 0.85rem; font-weight: normal; color: #666;">Applications</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.88rem; color: #555;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Submitted (Awaiting Review):</span> <strong>{{ adopt_submitted }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Under Active Review:</span> <strong>{{ adopt_under_review }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Approved & Ready:</span> <strong>{{ adopt_approved }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Completed Adoptions:</span> <strong style="color: #2e7d32;">{{ adopt_completed }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- D. Volunteer Brigade -->
+            <div class="paw-card" style="padding: 1.5rem; border-top: 4px solid #ef6c00;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0; color: var(--navy-primary); font-size: 1.15rem;">🤝 Volunteer Logistics</h3>
+                    <a href="{% url 'admin_volunteer_list' %}" style="font-size: 0.82rem; color: #ef6c00;">Volunteers &rarr;</a>
+                </div>
+                <div style="font-size: 2.2rem; font-weight: 800; color: #ef6c00; margin-bottom: 0.75rem;">
+                    {{ vol_active }} <span style="font-size: 0.85rem; font-weight: normal; color: #666;">Active Helpers</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.88rem; color: #555;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Pending Registrations:</span> <strong>{{ vol_pending }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Upcoming Activities:</span> <strong>{{ activity_upcoming }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Completed Activities:</span> <strong>{{ activity_completed }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Pending Join Requests:</span> <strong style="color: #ef6c00;">{{ participation_pending }}</strong>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 2. TREASURY & FINANCIAL HEALTH BANNER (INR ONLY) -->
+        <div class="paw-card mb-5" style="padding: 2rem; border-left: 6px solid #2e7d32; background: #ffffff;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <span class="paw-badge badge-mint" style="margin-bottom: 0.25rem;">Stage 10 Treasury Integration</span>
+                    <h2 style="margin: 0; color: var(--navy-primary); font-size: 1.35rem;">Financial Health & Treasury Summary</h2>
+                    <span style="font-size: 0.85rem; color: #666;">All figures verified in <strong>Indian Rupees (₹ / INR)</strong> &bull; Only confirmed Received revenues counted.</span>
+                </div>
+                <a href="{% url 'finance_dashboard' %}" class="paw-btn paw-btn-secondary">
+                    Open Full Finance Dashboard &rarr;
+                </a>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem;">
+                <div style="background: #f1f8e9; padding: 1.25rem; border-radius: 8px;">
+                    <span style="font-size: 0.8rem; color: #555; text-transform: uppercase; font-weight: bold; display: block;">Total Received Revenue</span>
+                    <span style="font-size: 1.8rem; font-weight: 800; color: #2e7d32; display: block; margin: 0.25rem 0;">₹{{ total_received_income|floatformat:2 }}</span>
+                    <span style="font-size: 0.8rem; color: #666;">Donations, Sponsorships & Fees</span>
+                </div>
+                <div style="background: #ffebee; padding: 1.25rem; border-radius: 8px;">
+                    <span style="font-size: 0.8rem; color: #555; text-transform: uppercase; font-weight: bold; display: block;">Total Operational Expenses</span>
+                    <span style="font-size: 1.8rem; font-weight: 800; color: #c62828; display: block; margin: 0.25rem 0;">₹{{ total_expenses|floatformat:2 }}</span>
+                    <span style="font-size: 0.8rem; color: #666;">Disbursements recorded</span>
+                </div>
+                <div style="background: #e3f2fd; padding: 1.25rem; border-radius: 8px;">
+                    <span style="font-size: 0.8rem; color: #555; text-transform: uppercase; font-weight: bold; display: block;">Available Treasury Balance</span>
+                    <span style="font-size: 1.8rem; font-weight: 800; color: #1565c0; display: block; margin: 0.25rem 0;">₹{{ available_balance|floatformat:2 }}</span>
+                    <span style="font-size: 0.8rem; color: #666;">Surplus reserve</span>
+                </div>
+                <div style="background: #fafafa; padding: 1.25rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <span style="font-size: 0.8rem; color: #555; text-transform: uppercase; font-weight: bold; display: block;">Active Pet Sponsorships</span>
+                    <span style="font-size: 1.8rem; font-weight: 800; color: var(--navy-primary); display: block; margin: 0.25rem 0;">{{ spon_active_count }}</span>
+                    <span style="font-size: 0.8rem; color: #666;">Confirmed ongoing sponsors</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. FOLLOW-UPS & RECENT ACTIVITY DUAL GRID -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2.5rem;" class="trend-grid">
+            
+            <!-- Left: Follow-ups Section -->
+            <div class="paw-card" style="padding: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                    <h3 style="margin: 0; color: var(--navy-primary); font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span>🩺</span> Adoption Follow-up Status
+                    </h3>
+                    <a href="{% url 'admin_follow_up_list' %}" style="font-size: 0.82rem; color: var(--accent-blue);">Manage &rarr;</a>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+                    <div style="background: #fff8f8; border: 1px solid #ffcdd2; padding: 1rem; border-radius: 8px; text-align: center;">
+                        <span style="font-size: 1.6rem; font-weight: bold; color: #c62828; display: block;">{{ followup_overdue }}</span>
+                        <span style="font-size: 0.82rem; color: #666;">Overdue Follow-ups</span>
+                    </div>
+                    <div style="background: #fffdf5; border: 1px solid #fff59d; padding: 1rem; border-radius: 8px; text-align: center;">
+                        <span style="font-size: 1.6rem; font-weight: bold; color: #f57f17; display: block;">{{ followup_due_today }}</span>
+                        <span style="font-size: 0.82rem; color: #666;">Due Today</span>
+                    </div>
+                </div>
+
+                <h4 style="font-size: 0.95rem; color: var(--navy-primary); margin-bottom: 0.75rem;">Recent Follow-up Engagements</h4>
+                {% if recent_followups %}
+                    <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                        {% for fu in recent_followups %}
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.4rem;">
+                            <div>
+                                <strong>{{ fu.pet.name }}</strong> (Adopter: {{ fu.application.adopter.username }})
+                                <div style="font-size: 0.78rem; color: #777;">Date: {{ fu.followup_date|date:"M d, Y" }}</div>
+                            </div>
+                            <span class="paw-badge {% if fu.status == 'Completed' %}badge-success{% elif fu.is_overdue %}badge-danger{% else %}badge-blue{% endif %}" style="font-size: 0.75rem;">
+                                {{ fu.status }}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="color: #888; font-size: 0.88rem; text-align: center; margin: 1rem 0;">No follow-up records scheduled yet.</p>
+                {% endif %}
+            </div>
+
+            <!-- Right: Latest Applications & Intakes -->
+            <div class="paw-card" style="padding: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                    <h3 style="margin: 0; color: var(--navy-primary); font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span>📋</span> Recent Submissions
+                    </h3>
+                    <a href="{% url 'admin_adoption_list' %}" style="font-size: 0.82rem; color: var(--accent-blue);">All Applications &rarr;</a>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    {% for app in recent_applications %}
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                        <div>
+                            <strong>{{ app.adopter.get_full_name|default:app.adopter.username }}</strong> applying for <strong>{{ app.pet.name }}</strong>
+                            <div style="font-size: 0.78rem; color: #777;">{{ app.application_date|date:"M d, Y" }} &bull; App #{{ app.application_id }}</div>
+                        </div>
+                        <a href="{% url 'admin_adoption_detail' app.application_id %}" class="paw-btn paw-btn-secondary" style="padding: 0.25rem 0.55rem; font-size: 0.8rem;">Review</a>
+                    </div>
+                    {% empty %}
+                    <p style="color: #888; font-size: 0.88rem; text-align: center; margin: 1rem 0;">No adoption applications on file.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}
